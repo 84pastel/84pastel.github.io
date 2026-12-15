@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio — PHAN QUOC DAT (+84pastel)</title>
+  <meta name="description" content="Music production, collaborative releases, remixes, and sound design by Phan Quoc Dat (+84pastel / Cloudy).">
+  <meta name="portfolio-rev" content="2026-12-15T00:00:00Z">
+  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <script defer src="./assets/js/site.js"></script>
+</head>
+<body data-page="audio">
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="brand-band">
+      <a class="brand-link" href="./">
+        <span class="brand-name">PHAN QUOC DAT</span>
+        <span class="brand-handle">+84pastel</span>
+      </a>
+    </div>
+    <nav class="nav-band" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="./">Home</a></li>
+        <li><a class="nav-link" href="./audio.html" aria-current="page">Audio</a></li>
+        <li><a class="nav-link" href="./video.html">Video</a></li>
+        <li><a class="nav-link" href="./contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <div id="audio-detail-subbar" class="detail-subbar" hidden>
+      <div class="container detail-subbar__inner">
+        <a id="audio-back-btn" class="back-link" href="./audio.html">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Back to Audio</span>
+        </a>
+        <span id="audio-detail-crumb" class="detail-subbar__crumb"></span>
+      </div>
+    </div>
+
+    <section class="page-section" aria-labelledby="audio-main-title">
+      <div class="container">
+        <div class="page-header">
+          <h1 id="audio-main-title" class="section-heading section-heading--centered">AUDIO</h1>
+          <hr class="gold-rule gold-rule--centered" aria-hidden="true">
+          <p id="audio-main-intro" class="section-intro">Original productions, collaborative releases, remixes, and sound design as +84pastel (Cloudy).</p>
+          <p id="audio-detail-credit" class="detail-credit" hidden></p>
+          <p id="audio-detail-description" class="detail-description" hidden></p>
+        </div>
+
+        <div id="audio-index">
+          <div id="audio-collections-grid" class="audio-collections-grid">
+            <a class="vertical-card" href="#collaborative">
+              <div class="vertical-card__frame">
+                <img
+                  class="vertical-card__img"
+                  src="./assets/img/cover-collaborative.webp"
+                  alt="Collaborative music releases cover art"
+                  width="660"
+                  height="880"
+                  fetchpriority="high"
+                  decoding="async"
+                >
+              </div>
+              <h2 class="vertical-card__title">Collaborative</h2>
+              <p class="vertical-card__meta">3 tracks</p>
+            </a>
+
+            <a class="vertical-card" href="#remix">
+              <div class="vertical-card__frame">
+                <img
+                  class="vertical-card__img"
+                  src="./assets/img/cover-remix.webp"
+                  alt="Cloudy remix collection cover art"
+                  width="660"
+                  height="880"
+                  decoding="async"
+                >
+              </div>
+              <h2 class="vertical-card__title">Remix</h2>
+              <p class="vertical-card__meta">4 tracks</p>
+            </a>
+
+            <a class="vertical-card" href="#uriel-series">
+              <div class="vertical-card__frame">
+                <img
+                  class="vertical-card__img"
+                  src="./assets/img/cover-uriel-series.webp"
+                  alt="Uriel personal series cover art"
+                  width="660"
+                  height="880"
+                  decoding="async"
+                >
+              </div>
+              <h2 class="vertical-card__title">Uriel — Personal Series</h2>
+              <p class="vertical-card__meta">6 tracks</p>
+            </a>
+
+            <a class="vertical-card" href="#lan-giao-diem">
+              <div class="vertical-card__frame">
+                <img
+                  class="vertical-card__img"
+                  src="./assets/img/cover-lan-giao-diem.webp"
+                  alt="Uriel — Lần Giao Điểm EP cover art"
+                  width="660"
+                  height="880"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+              <h2 class="vertical-card__title">Uriel — Lần Giao Điểm EP</h2>
+              <p class="vertical-card__meta">3 tracks</p>
+            </a>
+
+            <a class="vertical-card" href="#unreleased">
+              <div class="vertical-card__frame">
+                <img
+                  class="vertical-card__img"
+                  src="./assets/img/cover-unreleased.webp"
+                  alt="Unreleased +84pastel works cover art"
+                  width="660"
+                  height="880"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+              <h2 class="vertical-card__title">Unreleased</h2>
+              <p class="vertical-card__meta">4 tracks</p>
+            </a>
+          </div>
+        </div>
+
+        <div id="audio-detail" hidden>
+          <div id="audio-tracks-grid" class="media-gallery-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="lightbox" class="lightbox" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox__header">
+      <span id="lightbox-counter" class="lightbox__counter">1 / 1</span>
+      <button id="lightbox-close" class="lightbox__close" type="button" aria-label="Close audio player">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="lightbox__stage">
+      <button id="lightbox-prev" class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous track">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div id="lightbox-content" class="lightbox__content">
+        <h1 id="lightbox-title" class="lightbox__title">Track</h1>
+      </div>
+      <button id="lightbox-next" class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next track">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div id="lightbox-thumbs" class="lightbox__thumbs" aria-label="Collection tracks"></div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <h2 class="footer-heading">CONTACT ME</h2>
+      <p id="footer-display-name" class="footer-name">Phan Quoc Dat (+84pastel)</p>
+      <div class="footer-links">
+        <a id="footer-phone" class="footer-link" href="tel:+84583582447">+84 583-582-447</a>
+        <a id="footer-email" class="footer-link" href="mailto:84pastel@gmail.com">84pastel@gmail.com</a>
+        <span id="footer-social-links">
+          <a class="footer-link" href="https://linktr.ee/84pastel" target="_blank" rel="noopener noreferrer">Linktree</a>
+        </span>
+      </div>
+      <p class="footer-copy">+84pastel · Ho Chi Minh City</p>
+    </div>
+  </footer>
+</body>
+</html>

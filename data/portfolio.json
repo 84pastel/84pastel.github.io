@@ -1,0 +1,363 @@
+{
+  "revision": "2026-12-15T00:00:00Z",
+  "site": {
+    "brandName": "PHAN QUOC DAT",
+    "handle": "+84pastel",
+    "role": "Video / Audio Editor & Music Producer",
+    "repoOwner": "84pastel",
+    "repoName": "84pastel.github.io"
+  },
+  "home": {
+    "heroImage": "./assets/img/hero-studio.webp",
+    "heroAlt": "Audio mixing console faders under warm studio light",
+    "heroCaption": "Video & Audio Editor · Music Producer · +84pastel",
+    "aboutHeading": "ABOUT ME",
+    "aboutParagraphs": [
+      "My name is Phan Quoc Dat, working under +84pastel. I'm a video and audio editor and music producer based in Ho Chi Minh City.",
+      "I'm a creative at heart, drawn to music and art in all their forms, and endlessly curious about new tools, techniques, and ways of thinking. That curiosity is what pushes me to keep learning — whether it's picking up a new piece of gear, studying how sound behaves in different spaces, or exploring how audio can shape the way people experience a story, a song, or a moment.",
+      "What drives me is the idea of creating music and sound that actually means something — work that lingers with people and leaves a mark on whatever industry or project it's part of."
+    ],
+    "portraitImage": "./assets/img/portrait.webp",
+    "portraitAlt": "Portrait of Phan Quoc Dat",
+    "signatureImage": "./assets/img/signature.png",
+    "showSignature": true,
+    "galleriesHeading": "MY GALLERIES",
+    "galleriesSubtitle": "Selected music productions, remixes, and commercial video projects.",
+    "galleries": [
+      {
+        "id": "audio",
+        "title": "Audio",
+        "href": "./audio.html",
+        "image": "./assets/img/gallery-audio.webp",
+        "alt": "Analog reel-to-reel tape machine in studio"
+      },
+      {
+        "id": "video",
+        "title": "Video",
+        "href": "./video.html",
+        "image": "./assets/img/gallery-video.webp",
+        "alt": "Vietnam Airlines commercial still"
+      }
+    ]
+  },
+  "audio": {
+    "heading": "AUDIO",
+    "intro": "Original productions, collaborative releases, remixes, and sound design as +84pastel (Cloudy).",
+    "collections": [
+      {
+        "id": "collaborative",
+        "title": "Collaborative",
+        "credit": "Music Producer, Audio Arranger · +84pastel (Cloudy)",
+        "description": "Collaborative releases produced and arranged alongside vocalists and artists across Vietnam and the US.",
+        "cover": "./assets/img/cover-collaborative.webp",
+        "coverAlt": "Collaborative music releases cover art",
+        "tracks": [
+          {
+            "id": "robin-fierce-bad-bitchery",
+            "title": "Bad Bitchery",
+            "artist": "Robin Fierce",
+            "duration": "3:09",
+            "artwork": "./assets/img/audio-collab-robin-fierce.webp",
+            "artworkAlt": "Bad Bitchery — Robin Fierce cover art",
+            "artworkAspect": "square",
+            "audioSrc": "./assets/audio/collab-robin-fierce.mp3"
+          },
+          {
+            "id": "collab-tlinh",
+            "title": "Collaborative Production",
+            "artist": "tlinh, SLICK, Trungng, LostInSpace, KayC, Mouse T",
+            "duration": "3:15",
+            "artwork": "./assets/img/audio-collab-tlinh.webp",
+            "artworkAlt": "Collaborative production still — tlinh, SLICK, Trungng, LostInSpace, KayC, Mouse T",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/collab-tlinh.mp3"
+          },
+          {
+            "id": "collab-prettyxix",
+            "title": "Collaborative Production",
+            "artist": "prettyXIX, V#, Trungng",
+            "duration": "3:39",
+            "artwork": "./assets/img/audio-collab-prettyxix.webp",
+            "artworkAlt": "Collaborative production frame — prettyXIX, V#, Trungng",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/collab-prettyxix.mp3"
+          }
+        ]
+      },
+      {
+        "id": "remix",
+        "title": "Remix",
+        "credit": "Music Producer, Recording, Mixing, Mastering & Sound Designer · +84pastel (Cloudy)",
+        "description": "Custom remixes produced, mixed, and mastered under +84pastel (Cloudy).",
+        "cover": "./assets/img/cover-remix.webp",
+        "coverAlt": "Cloudy remix collection cover art",
+        "tracks": [
+          {
+            "id": "remix-01",
+            "title": "Cloudy Remix I",
+            "artist": "+84pastel (Cloudy)",
+            "duration": "2:29",
+            "artwork": "./assets/img/audio-remix-01.webp",
+            "artworkAlt": "Cloudy Remix I cover art",
+            "artworkAspect": "square",
+            "audioSrc": "./assets/audio/remix-01.mp3"
+          },
+          {
+            "id": "remix-02",
+            "title": "Cloudy Remix II",
+            "artist": "+84pastel (Cloudy)",
+            "duration": "2:52",
+            "artwork": "./assets/img/audio-remix-02.webp",
+            "artworkAlt": "Cloudy Remix II cover art",
+            "artworkAspect": "square",
+            "audioSrc": "./assets/audio/remix-02.mp3"
+          },
+          {
+            "id": "remix-03",
+            "title": "Cloudy Remix III",
+            "artist": "+84pastel (Cloudy)",
+            "duration": "3:49",
+            "artwork": "./assets/img/audio-remix-03.webp",
+            "artworkAlt": "Cloudy Remix III cover art",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/remix-03.mp3"
+          },
+          {
+            "id": "remix-04",
+            "title": "Khu Tao Sống (84pastel Remix)",
+            "artist": "+84pastel (Cloudy)",
+            "duration": "2:59",
+            "artwork": "./assets/img/audio-remix-04-khu-tao-song.webp",
+            "artworkAlt": "Khu Tao Sống (84pastel Remix) cover art",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/remix-04-khu-tao-song.mp3"
+          }
+        ]
+      },
+      {
+        "id": "uriel-series",
+        "title": "Uriel — Personal Series",
+        "credit": "Music Producer, Recording, Mixing, Mastering & Sound Designer · +84pastel (Cloudy)",
+        "description": "Six-track personal series for artist Uriel, crafted end-to-end from production to mastering.",
+        "cover": "./assets/img/cover-uriel-series.webp",
+        "coverAlt": "Uriel personal series cover art",
+        "tracks": [
+          {
+            "id": "uriel-khong-con",
+            "title": "Không Còn",
+            "artist": "Uriel, Bat3, Pastel",
+            "duration": "2:31",
+            "artwork": "./assets/img/audio-uriel-01-khong-con.webp",
+            "artworkAlt": "Không Còn — Uriel, Bat3, Pastel artwork",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/uriel-01-khong-con.mp3"
+          },
+          {
+            "id": "uriel-danh-mat",
+            "title": "Đánh Mất",
+            "artist": "Uriel",
+            "duration": "3:09",
+            "artwork": "./assets/img/audio-uriel-02-danh-mat.webp",
+            "artworkAlt": "Đánh Mất — Uriel artwork",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/uriel-02-danh-mat.mp3"
+          },
+          {
+            "id": "uriel-tai-phat",
+            "title": "Tái Phát",
+            "artist": "Uriel",
+            "duration": "3:49",
+            "artwork": "./assets/img/audio-uriel-03-tai-phat.webp",
+            "artworkAlt": "Tái Phát — Uriel artwork",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/uriel-03-tai-phat.mp3"
+          },
+          {
+            "id": "uriel-quang-0",
+            "title": "Quãng 0",
+            "artist": "Uriel",
+            "duration": "2:21",
+            "artwork": "./assets/img/audio-uriel-04-quang-0.webp",
+            "artworkAlt": "Quãng 0 — Uriel artwork",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/uriel-04-quang-0.mp3"
+          },
+          {
+            "id": "uriel-vong-lap",
+            "title": "Vòng Lặp",
+            "artist": "Uriel, Pastel",
+            "duration": "2:38",
+            "artwork": "./assets/img/audio-uriel-05-vong-lap.webp",
+            "artworkAlt": "Vòng Lặp — Uriel, Pastel artwork",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/uriel-05-vong-lap.mp3"
+          },
+          {
+            "id": "uriel-tan-du",
+            "title": "Tàn Dư",
+            "artist": "Uriel, Pastel",
+            "duration": "2:55",
+            "artwork": "./assets/img/audio-uriel-06-tan-du.webp",
+            "artworkAlt": "Tàn Dư — Uriel, Pastel artwork",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/uriel-06-tan-du.mp3"
+          }
+        ]
+      },
+      {
+        "id": "lan-giao-diem",
+        "title": "Uriel — Lần Giao Điểm EP",
+        "credit": "Music Producer, Recording, Mixing, Mastering & Sound Designer · +84pastel (Cloudy)",
+        "description": "Three-track collaborative EP with Uriel — produced, recorded, mixed, and mastered by +84pastel.",
+        "cover": "./assets/img/cover-lan-giao-diem.webp",
+        "coverAlt": "Uriel — Lần Giao Điểm EP cover art",
+        "tracks": [
+          {
+            "id": "ep-lieu-xung-dang",
+            "title": "Liệu Xứng Đáng",
+            "artist": "Uriel × 84Pastel",
+            "duration": "2:32",
+            "artwork": "./assets/img/audio-ep-01-lieu-xung-dang.webp",
+            "artworkAlt": "Liệu Xứng Đáng — Lần Giao Điểm EP artwork",
+            "artworkAspect": "square",
+            "audioSrc": "./assets/audio/ep-01-lieu-xung-dang.mp3"
+          },
+          {
+            "id": "ep-mien-tinh-tu",
+            "title": "Miền Tinh Tú",
+            "artist": "Uriel × 84Pastel",
+            "duration": "3:06",
+            "artwork": "./assets/img/audio-ep-02-mien-tinh-tu.webp",
+            "artworkAlt": "Miền Tinh Tú — Lần Giao Điểm EP artwork",
+            "artworkAspect": "square",
+            "audioSrc": "./assets/audio/ep-02-mien-tinh-tu.mp3"
+          },
+          {
+            "id": "ep-duoi-day-sau",
+            "title": "Dưới Đáy Sâu",
+            "artist": "Uriel × 84Pastel",
+            "duration": "3:02",
+            "artwork": "./assets/img/audio-ep-03-duoi-day-sau.webp",
+            "artworkAlt": "Dưới Đáy Sâu — Lần Giao Điểm EP artwork",
+            "artworkAspect": "square",
+            "audioSrc": "./assets/audio/ep-03-duoi-day-sau.mp3"
+          }
+        ]
+      },
+      {
+        "id": "unreleased",
+        "title": "Unreleased",
+        "credit": "Music Producer, Recording, Mixing, Mastering & Sound Designer · +84pastel (Cloudy)",
+        "description": "Unreleased studio demos and works in progress produced by +84pastel.",
+        "cover": "./assets/img/cover-unreleased.webp",
+        "coverAlt": "Unreleased +84pastel works cover art",
+        "tracks": [
+          {
+            "id": "unreleased-01",
+            "title": "Unreleased Demo 01",
+            "artist": "+84pastel",
+            "duration": "2:06",
+            "artwork": "./assets/img/audio-unreleased-01.webp",
+            "artworkAlt": "Unreleased Demo 01 cover art",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/unreleased-01.mp3"
+          },
+          {
+            "id": "unreleased-02",
+            "title": "Unreleased Demo 02",
+            "artist": "+84pastel",
+            "duration": "2:05",
+            "artwork": "./assets/img/audio-unreleased-02.webp",
+            "artworkAlt": "Unreleased Demo 02 cover art",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/unreleased-02.mp3"
+          },
+          {
+            "id": "unreleased-03",
+            "title": "Unreleased Demo 03",
+            "artist": "+84pastel",
+            "duration": "1:54",
+            "artwork": "./assets/img/audio-unreleased-03.webp",
+            "artworkAlt": "Unreleased Demo 03 cover art",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/unreleased-03.mp3"
+          },
+          {
+            "id": "unreleased-04",
+            "title": "Unreleased Demo 04",
+            "artist": "+84pastel",
+            "duration": "2:37",
+            "artwork": "./assets/img/audio-unreleased-04.webp",
+            "artworkAlt": "Unreleased Demo 04 cover art",
+            "artworkAspect": "wide",
+            "audioSrc": "./assets/audio/unreleased-04.mp3"
+          }
+        ]
+      }
+    ]
+  },
+  "video": {
+    "heading": "VIDEO",
+    "intro": "Commercial TVC projects featuring recording, mixing, sound design, and audio arrangement.",
+    "sections": [
+      {
+        "id": "tvc",
+        "title": "TVC / COMMERCIAL",
+        "items": [
+          {
+            "id": "ponnie-vietnam",
+            "client": "Ponnie Vietnam",
+            "role": "Recording Technician, Mixing Technician, Audio Arranger",
+            "duration": "0:30",
+            "poster": "./assets/img/tvc-ponnie-vietnam.webp",
+            "posterAlt": "Ponnie Vietnam TVC commercial still",
+            "videoSrc": "./assets/video/tvc-ponnie-vietnam.mp4"
+          },
+          {
+            "id": "vietnam-airlines",
+            "client": "Vietnam Airlines",
+            "role": "Recording Technician, Mixing Technician, Audio Arranger",
+            "duration": "0:30",
+            "poster": "./assets/img/tvc-vietnam-airlines.webp",
+            "posterAlt": "Vietnam Airlines TVC commercial still",
+            "videoSrc": "./assets/video/tvc-vietnam-airlines.mp4"
+          },
+          {
+            "id": "con-bo-cuoi",
+            "client": "Con Bo Cuoi",
+            "role": "Recording Technician, Mixing Technician, Audio Arranger",
+            "duration": "0:40",
+            "poster": "./assets/img/tvc-con-bo-cuoi.webp",
+            "posterAlt": "Con Bo Cuoi TVC commercial still",
+            "videoSrc": "./assets/video/tvc-con-bo-cuoi.mp4"
+          },
+          {
+            "id": "pharmacity",
+            "client": "Pharmacity",
+            "role": "Recording Technician, Mixing Technician, Audio Arranger",
+            "duration": "3:42",
+            "poster": "./assets/img/tvc-pharmacity.webp",
+            "posterAlt": "Pharmacity TVC commercial still",
+            "videoSrc": "./assets/video/tvc-pharmacity.mp4"
+          }
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "heading": "CONTACT",
+    "welcomeItalic": "Thank you for your time reviewing my portfolio.",
+    "promptText": "For inquiries and collaborations, reach me directly below.",
+    "backdropImage": "./assets/img/contact-studio.webp",
+    "displayName": "Phan Quoc Dat (+84pastel)",
+    "email": "84pastel@gmail.com",
+    "phone": "+84 583-582-447",
+    "links": [
+      {
+        "label": "Linktree",
+        "url": "https://linktr.ee/84pastel",
+        "icon": "linktree"
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portfolio Studio — Private Editor (84pastel)</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css">
+  <script defer src="./admin.js"></script>
+</head>
+<body>
+  <header class="admin-header">
+    <div class="admin-brand">
+      <h1 class="admin-brand__title">84pastel Studio</h1>
+      <span class="admin-brand__sub">Owner-only manual portfolio editor</span>
+    </div>
+    <div class="admin-header__actions">
+      <a class="btn btn--sm" href="../">View Live Site</a>
+      <button id="signout-btn" class="btn btn--sm btn--danger" type="button" hidden>Sign Out</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div id="global-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <section id="auth-gate" class="auth-card" aria-labelledby="auth-title">
+      <h2 id="auth-title" class="auth-card__title">Owner Access</h2>
+      <p class="auth-card__desc">Sign in with a GitHub Fine-Grained Personal Access Token with write access to <strong>84pastel/84pastel.github.io</strong>. Only users with repository push permission can unlock and publish changes.</p>
+
+      <form id="auth-form">
+        <div class="field">
+          <label for="token-input">GitHub Personal Access Token</label>
+          <input id="token-input" type="password" autocomplete="off" spellcheck="false" required placeholder="github_pat_...">
+        </div>
+        <div class="field field--inline">
+          <input id="remember-token" type="checkbox">
+          <label for="remember-token">Remember token on this browser (personal devices only)</label>
+        </div>
+        <button id="unlock-btn" class="btn btn--primary" type="submit">Verify &amp; Unlock Studio</button>
+      </form>
+
+      <details class="auth-guide">
+        <summary>How to create your private token (3 quick steps)</summary>
+        <ol>
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub Fine-Grained Tokens</a> while signed into <strong>84pastel</strong>.</li>
+          <li>Under <strong>Repository access</strong>, pick <em>Only select repositories</em> and choose <strong>84pastel.github.io</strong>.</li>
+          <li>Under <strong>Permissions → Repository permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>, generate the token, and paste it above.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section id="studio-shell" aria-label="Portfolio Editor Workspace" hidden>
+      <div class="studio-toolbar">
+        <div class="studio-toolbar__meta">
+          Signed in as <strong id="signed-in-user">@84pastel</strong> · Revision <span id="current-rev">—</span>
+        </div>
+        <div class="studio-toolbar__actions">
+          <button id="reload-btn" class="btn btn--sm" type="button">Reload Latest</button>
+          <button id="export-json-btn" class="btn btn--sm" type="button">Export JSON</button>
+          <label class="btn btn--sm" for="import-json-input">Import JSON</label>
+          <input id="import-json-input" class="upload-input" type="file" accept=".json,application/json">
+          <button id="publish-btn" class="btn btn--accent" type="button">Publish to Live Site</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Portfolio sections">
+        <button id="tab-home" class="tab-btn" role="tab" type="button" aria-selected="true" aria-controls="panel-home" data-tab="home">Home</button>
+        <button id="tab-audio" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-audio" data-tab="audio">Audio</button>
+        <button id="tab-video" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-video" data-tab="video">Video</button>
+        <button id="tab-contact" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-contact" data-tab="contact">Contact</button>
+      </div>
+
+      <div id="panel-home" role="tabpanel" aria-labelledby="tab-home"></div>
+      <div id="panel-audio" role="tabpanel" aria-labelledby="tab-audio" hidden></div>
+      <div id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden></div>
+      <div id="panel-contact" role="tabpanel" aria-labelledby="tab-contact" hidden></div>
+    </section>
+  </main>
+</body>
+</html>
