@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PHAN QUOC DAT (+84pastel) — Video &amp; Audio Editor · Music Producer</title>
   <meta name="description" content="Portfolio of Phan Quoc Dat (+84pastel), a Ho Chi Minh City-based video &amp; audio editor and music producer.">
-  <meta name="portfolio-rev" content="2026-12-16T12:55:00Z">
+  <meta name="portfolio-rev" content="2026-12-16T13:45:00Z">
   <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/style.css">
   <script defer src="./assets/js/site.js"></script>
 </head>
-<body data-page="home" data-anim-pace="reference" data-card-hover="soft-dim">
+<body data-page="home" data-anim-pace="reference" data-card-hover="soft-dim" data-anim-reverse="true">
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
   <header class="site-header" data-anim-section="header">
@@ -35,20 +35,22 @@
 
   <main id="main-content" tabindex="-1">
     <section class="cover-hero" data-anim-section="hero" aria-label="Studio showcase">
-      <div class="cover-hero__media" data-anim-role="media">
-        <img
-          id="home-hero-img"
-          class="cover-hero__img"
-          src="./assets/img/hero-studio.webp"
-          alt="Audio mixing console faders under warm studio light"
-          width="1280"
-          height="720"
-          fetchpriority="high"
-          decoding="async"
-        >
-        <div class="cover-hero__scrim" aria-hidden="true"></div>
-        <div class="cover-hero__caption-wrap" data-anim-role="body">
-          <div class="container">
+      <div class="container">
+        <div class="cover-hero__media">
+          <div id="home-hero-media" class="cover-hero__visual" data-anim-role="media">
+            <img
+              id="home-hero-img"
+              class="cover-hero__img"
+              src="./assets/img/hero-studio.webp"
+              alt="Audio mixing console faders under warm studio light"
+              width="1280"
+              height="720"
+              fetchpriority="high"
+              decoding="async"
+            >
+          </div>
+          <div class="cover-hero__scrim" aria-hidden="true"></div>
+          <div class="cover-hero__caption-wrap" data-anim-role="body">
             <h1 id="home-hero-caption" class="cover-hero__caption">Video &amp; Audio Editor · Music Producer · +84pastel</h1>
           </div>
         </div>
@@ -57,7 +59,7 @@
 
     <section class="about-section" data-anim-section="about" aria-labelledby="home-about-heading">
       <div class="container about-grid">
-        <figure class="about-portrait-frame" data-anim-role="media">
+        <figure id="home-portrait-frame" class="about-portrait-frame" data-anim-role="media">
           <img
             id="home-portrait-img"
             class="about-portrait-img"

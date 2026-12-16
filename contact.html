@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact — PHAN QUOC DAT (+84pastel)</title>
   <meta name="description" content="Direct contact details and links for Phan Quoc Dat (+84pastel): email, phone, and Linktree.">
-  <meta name="portfolio-rev" content="2026-12-16T12:55:00Z">
+  <meta name="portfolio-rev" content="2026-12-16T13:45:00Z">
   <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/style.css">
   <script defer src="./assets/js/site.js"></script>
 </head>
-<body data-page="contact" data-anim-pace="reference" data-card-hover="soft-dim">
+<body data-page="contact" data-anim-pace="reference" data-card-hover="soft-dim" data-anim-reverse="true">
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
   <header class="site-header" data-anim-section="header">
@@ -34,17 +34,18 @@
   </header>
 
   <main id="main-content" class="contact-stage" data-anim-section="contact" tabindex="-1">
-    <img
-      id="contact-bg-img"
-      class="contact-stage__bg"
-      data-anim-role="media"
-      src="./assets/img/contact-studio.webp"
-      alt=""
-      width="1280"
-      height="720"
-      fetchpriority="high"
-      decoding="async"
-    >
+    <div id="contact-bg-wrap" class="contact-stage__bg-wrap" data-anim-role="media">
+      <img
+        id="contact-bg-img"
+        class="contact-stage__bg"
+        src="./assets/img/contact-studio.webp"
+        alt=""
+        width="1280"
+        height="720"
+        fetchpriority="high"
+        decoding="async"
+      >
+    </div>
     <div class="contact-stage__veil" aria-hidden="true"></div>
 
     <article class="contact-card" data-anim-role="body" aria-labelledby="contact-heading">

@@ -21,6 +21,7 @@
   const DEFAULT_ANIMATIONS = {
     pace: 'reference',
     cardHover: 'soft-dim',
+    reverseOnExit: true,
     sections: {
       header: 'fade-in',
       hero: 'fade-in',
@@ -225,6 +226,7 @@
       return {
         pace: DEFAULT_ANIMATIONS.pace,
         cardHover: DEFAULT_ANIMATIONS.cardHover,
+        reverseOnExit: DEFAULT_ANIMATIONS.reverseOnExit,
         sections: { ...DEFAULT_ANIMATIONS.sections }
       };
     }
@@ -237,6 +239,7 @@
     const validHoverSet = new Set(HOVER_OPTIONS.map((o) => o.value));
     if (!validPaceSet.has(cur.pace)) cur.pace = DEFAULT_ANIMATIONS.pace;
     if (!validHoverSet.has(cur.cardHover)) cur.cardHover = DEFAULT_ANIMATIONS.cardHover;
+    if (typeof cur.reverseOnExit !== 'boolean') cur.reverseOnExit = DEFAULT_ANIMATIONS.reverseOnExit;
     if (!cur.sections || typeof cur.sections !== 'object') cur.sections = {};
     for (const [k, def] of Object.entries(DEFAULT_ANIMATIONS.sections)) {
       if (!validPresetSet.has(cur.sections[k])) {
@@ -703,6 +706,201 @@
     ]);
   }
 
+  function inferMediaType(url, explicitType) {
+    if (explicitType === 'video' || explicitType === 'image') return explicitType;
+    const raw = String(url || '').trim().toLowerCase();
+    if (!raw || raw.startsWith('blob:')) return 'image';
+    if (/\.(mp4|webm|mov|m4v|ogv)(?:[?#].*)?$/.test(raw)) return 'video';
+    return 'image';
+  }
+
+  function visualMediaField(labelText, value, mediaType, onUrlChange, onTypeChange) {
+    const id = `m-${Math.random().toString(36).slice(2, 9)}`;
+    const imgFileId = `up-img-${Math.random().toString(36).slice(2, 9)}`;
+    const vidFileId = `up-vid-${Math.random().toString(36).slice(2, 9)}`;
+
+    let currentKind = inferMediaType(value, mediaType);
+    const input = el('input', {
+      id,
+      type: 'text',
+      value: value || '',
+      placeholder: 'https://... or ./assets/...'
+    });
+    const imgFileInput = el('input', {
+      id: imgFileId,
+      className: 'upload-input',
+      type: 'file',
+      accept: 'image/*'
+    });
+    const vidFileInput = el('input', {
+      id: vidFileId,
+      className: 'upload-input',
+      type: 'file',
+      accept: 'video/mp4,video/webm,video/quicktime,video/*'
+    });
+
+    const imgPill = el('button', {
+      type: 'button',
+      className: 'media-kind-pill',
+      textContent: '1. Image',
+      'aria-pressed': currentKind === 'image' ? 'true' : 'false'
+    });
+    const vidPill = el('button', {
+      type: 'button',
+      className: 'media-kind-pill',
+      textContent: '2. Video',
+      'aria-pressed': currentKind === 'video' ? 'true' : 'false'
+    });
+
+    const thumbSlot = el('div', { className: 'media-preview-box' });
+    let currentThumb = null;
+
+    function buildThumb(kind, val) {
+      const resolved = resolveAdminMediaUrl(val);
+      if (kind === 'video') {
+        const vid = el('video', {
+          className: 'media-thumb',
+          muted: '',
+          loop: '',
+          autoplay: '',
+          playsinline: '',
+          preload: 'metadata',
+          src: resolved || ''
+        });
+        vid.muted = true;
+        vid.defaultMuted = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        if (resolved) {
+          vid.play().catch(() => {});
+        }
+        return vid;
+      }
+      const img = el('img', {
+        className: 'media-thumb',
+        src: resolved || '../assets/img/favicon.svg',
+        alt: ''
+      });
+      img.addEventListener('error', () => {
+        if (!img.src.endsWith('favicon.svg')) {
+          img.src = '../assets/img/favicon.svg';
+        }
+      });
+      return img;
+    }
+
+    function syncVisualUI(val, kind) {
+      currentKind = kind === 'video' ? 'video' : 'image';
+      imgPill.setAttribute('aria-pressed', currentKind === 'image' ? 'true' : 'false');
+      vidPill.setAttribute('aria-pressed', currentKind === 'video' ? 'true' : 'false');
+
+      const resolved = resolveAdminMediaUrl(val);
+      const expectedTag = currentKind === 'video' ? 'VIDEO' : 'IMG';
+      if (currentThumb && currentThumb.tagName === expectedTag) {
+        if (currentKind === 'video') {
+          if (currentThumb.getAttribute('src') !== (resolved || '')) {
+            currentThumb.src = resolved || '';
+            currentThumb.load();
+            if (resolved) currentThumb.play().catch(() => {});
+          }
+        } else {
+          const nextSrc = resolved || '../assets/img/favicon.svg';
+          if (currentThumb.getAttribute('src') !== nextSrc) {
+            currentThumb.src = nextSrc;
+          }
+        }
+      } else {
+        const nextThumb = buildThumb(currentKind, val);
+        if (currentThumb) {
+          currentThumb.replaceWith(nextThumb);
+        } else {
+          thumbSlot.prepend(nextThumb);
+        }
+        currentThumb = nextThumb;
+      }
+    }
+
+    imgPill.addEventListener('click', () => {
+      if (currentKind === 'image') return;
+      currentKind = 'image';
+      onTypeChange('image');
+      syncVisualUI(input.value, 'image');
+      markDirtyAndSync(true);
+    });
+
+    vidPill.addEventListener('click', () => {
+      if (currentKind === 'video') return;
+      currentKind = 'video';
+      onTypeChange('video');
+      syncVisualUI(input.value, 'video');
+      markDirtyAndSync(true);
+    });
+
+    input.addEventListener('input', () => {
+      const nextVal = input.value;
+      onUrlChange(nextVal);
+      const lower = nextVal.trim().toLowerCase();
+      if (/\.(mp4|webm|mov|m4v|ogv)(?:[?#].*)?$/.test(lower) && currentKind !== 'video') {
+        currentKind = 'video';
+        onTypeChange('video');
+      } else if (/\.(webp|png|jpe?g|gif|avif|svg)(?:[?#].*)?$/.test(lower) && currentKind !== 'image') {
+        currentKind = 'image';
+        onTypeChange('image');
+      }
+      syncVisualUI(nextVal, currentKind);
+      markDirtyAndSync(false);
+    });
+
+    imgFileInput.addEventListener('change', () => {
+      const f = imgFileInput.files?.[0];
+      if (!f) return;
+      uploadAssetFile(f, (newUrl) => {
+        input.value = newUrl;
+        onUrlChange(newUrl);
+        onTypeChange('image');
+        syncVisualUI(newUrl, 'image');
+        markDirtyAndSync(true);
+      });
+      imgFileInput.value = '';
+    });
+
+    vidFileInput.addEventListener('change', () => {
+      const f = vidFileInput.files?.[0];
+      if (!f) return;
+      uploadAssetFile(f, (newUrl) => {
+        input.value = newUrl;
+        onUrlChange(newUrl);
+        onTypeChange('video');
+        syncVisualUI(newUrl, 'video');
+        markDirtyAndSync(true);
+      });
+      vidFileInput.value = '';
+    });
+
+    const controlsCol = el('div', { className: 'media-controls' }, [
+      el('div', { className: 'media-kind-row' }, [
+        el('div', {
+          className: 'media-kind-pills',
+          role: 'group',
+          'aria-label': `${labelText} format`
+        }, [imgPill, vidPill]),
+        el('label', { className: 'btn btn--sm', for: imgFileId, textContent: 'Upload Image' }),
+        imgFileInput,
+        el('label', { className: 'btn btn--sm', for: vidFileId, textContent: 'Upload Video' }),
+        vidFileInput
+      ]),
+      el('div', { className: 'media-input-row' }, [input])
+    ]);
+
+    currentThumb = buildThumb(currentKind, value);
+    thumbSlot.append(currentThumb, controlsCol);
+
+    return el('div', { className: 'field' }, [
+      el('label', { for: id, textContent: labelText }),
+      thumbSlot
+    ]);
+  }
+
   function animationPresetField(labelText, sectionKey) {
     const id = `anim-${sectionKey}-${Math.random().toString(36).slice(2, 7)}`;
     const anim = ensureAnimations();
@@ -755,7 +953,7 @@
         textField('Handle / Subtitle', portfolio.site.handle, (v) => { portfolio.site.handle = v; })
       ]),
       textField('Cover Hero Caption', h.heroCaption, (v) => { h.heroCaption = v; }),
-      mediaField('Cover Hero Image', h.heroImage, 'image/*', 'image', (v) => { h.heroImage = v; }),
+      visualMediaField('Cover Hero Display (Image or Video)', h.heroImage, h.heroMediaType, (v) => { h.heroImage = v; }, (t) => { h.heroMediaType = t; }),
       textField('Cover Hero Alt Text', h.heroAlt, (v) => { h.heroAlt = v; }),
       animationPresetField('Header Animation', 'header'),
       animationPresetField('Cover Hero Animation', 'hero')
@@ -803,7 +1001,7 @@
         addParaBtn
       ]),
       textField('Section Heading', h.aboutHeading, (v) => { h.aboutHeading = v; }),
-      mediaField('Portrait Image', h.portraitImage, 'image/*', 'image', (v) => { h.portraitImage = v; }),
+      visualMediaField('Portrait Display (Image or Video)', h.portraitImage, h.portraitMediaType, (v) => { h.portraitImage = v; }, (t) => { h.portraitMediaType = t; }),
       el('div', { className: 'field field--inline' }, [
         sigCheck,
         el('label', { for: sigId, textContent: 'Show handwritten "Dat" signature below bio' })
@@ -816,7 +1014,7 @@
     (h.galleries || []).forEach((g) => {
       galWrap.appendChild(el('div', { className: 'nested-item' }, [
         textField('Card Title', g.title, (v) => { g.title = v; }),
-        mediaField('Vertical Card Cover (4:5)', g.image, 'image/*', 'image', (v) => { g.image = v; }),
+        visualMediaField('Vertical Card Cover (4:5)', g.image, g.mediaType, (v) => { g.image = v; }, (t) => { g.mediaType = t; }),
         textField('Image Alt Text', g.alt, (v) => { g.alt = v; })
       ]));
     });
@@ -862,11 +1060,23 @@
       portfolio.animations = {
         pace: DEFAULT_ANIMATIONS.pace,
         cardHover: DEFAULT_ANIMATIONS.cardHover,
+        reverseOnExit: DEFAULT_ANIMATIONS.reverseOnExit,
         sections: { ...DEFAULT_ANIMATIONS.sections }
       };
       renderAllPanels();
       markDirtyAndSync(true);
       replayPreview('all');
+    });
+
+    const reverseId = 'anim-reverse-toggle';
+    const reverseCheck = el('input', {
+      id: reverseId,
+      type: 'checkbox',
+      checked: anim.reverseOnExit !== false
+    });
+    reverseCheck.addEventListener('change', () => {
+      ensureAnimations().reverseOnExit = reverseCheck.checked;
+      markDirtyAndSync(true);
     });
 
     host.appendChild(el('div', { className: 'panel-card' }, [
@@ -882,6 +1092,10 @@
           el('label', { for: hoverId, textContent: 'Card Hover Style' }),
           hoverSel
         ])
+      ]),
+      el('div', { className: 'field field--inline' }, [
+        reverseCheck,
+        el('label', { for: reverseId, textContent: 'Reverse animation & hide when scrolling out of view' })
       ]),
       animationPresetField('Footer (Contact Me) Animation', 'footer'),
       el('div', { className: 'anim-actions' }, [replayPageBtn, resetAnimBtn])
@@ -901,6 +1115,7 @@
         credit: 'Music Producer · +84pastel (Cloudy)',
         description: '',
         cover: './assets/img/cover-unreleased.webp',
+        coverMediaType: 'image',
         coverAlt: 'Collection cover art',
         tracks: []
       });
@@ -956,6 +1171,7 @@
           artist: '+84pastel',
           duration: '0:00',
           artwork: col.cover,
+          artworkMediaType: col.coverMediaType || 'image',
           artworkAlt: 'Track artwork',
           artworkAspect: 'square',
           audioSrc: ''
@@ -1015,7 +1231,7 @@
               aspectSel
             ])
           ]),
-          mediaField('Track Artwork Image', trk.artwork, 'image/*', 'image', (v) => { trk.artwork = v; }),
+          visualMediaField('Track Artwork (Image or Video)', trk.artwork, trk.artworkMediaType, (v) => { trk.artwork = v; }, (t) => { trk.artworkMediaType = t; }),
           mediaField('Audio File (MP3 / M4A / WAV)', trk.audioSrc, 'audio/*', 'audio', (v) => { trk.audioSrc = v; })
         ]));
       });
@@ -1030,7 +1246,7 @@
           textField('URL Slug (#hash)', col.id, (v) => { col.id = slugify(v); })
         ]),
         textField('Role / Credit Line', col.credit, (v) => { col.credit = v; }),
-        mediaField('Collection Cover (3:4)', col.cover, 'image/*', 'image', (v) => { col.cover = v; }),
+        visualMediaField('Collection Cover (3:4)', col.cover, col.coverMediaType, (v) => { col.cover = v; }, (t) => { col.coverMediaType = t; }),
         textField('Description', col.description, (v) => { col.description = v; }),
         tracksList
       ]));
@@ -1076,6 +1292,7 @@
           role: 'Recording Technician, Mixing Technician, Audio Arranger',
           duration: '0:30',
           poster: './assets/img/hero-studio.webp',
+          posterMediaType: 'image',
           posterAlt: 'Video poster still',
           videoSrc: ''
         });
@@ -1122,7 +1339,7 @@
             textField('Duration (e.g. 0:30)', item.duration, (val) => { item.duration = val; })
           ]),
           textField('Role / Position', item.role, (val) => { item.role = val; }),
-          mediaField('Poster Still Image', item.poster, 'image/*', 'image', (val) => { item.poster = val; }),
+          visualMediaField('Poster / Display Preview (Image or Video)', item.poster, item.posterMediaType, (val) => { item.poster = val; }, (t) => { item.posterMediaType = t; }),
           mediaField('Video File (MP4 / WebM)', item.videoSrc, 'video/mp4,video/webm', 'video', (val) => { item.videoSrc = val; })
         ]));
       });
@@ -1203,7 +1420,7 @@
         textField('Email', c.email, (v) => { c.email = v; }, { type: 'email' }),
         textField('Phone', c.phone, (v) => { c.phone = v; })
       ]),
-      mediaField('Contact Backdrop Image', c.backdropImage, 'image/*', 'image', (v) => { c.backdropImage = v; }),
+      visualMediaField('Contact Backdrop (Image or Video)', c.backdropImage, c.backdropMediaType, (v) => { c.backdropImage = v; }, (t) => { c.backdropMediaType = t; }),
       animationPresetField('Contact Card Animation', 'contact'),
       animationPresetField('Footer (Contact Me) Animation', 'footer'),
       linksWrap

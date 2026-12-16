@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-16T12:55:00Z",
+  "revision": "2026-12-16T13:45:00Z",
   "site": {
     "brandName": "PHAN QUOC DAT",
     "handle": "+84pastel",
@@ -10,6 +10,7 @@
   "animations": {
     "pace": "reference",
     "cardHover": "soft-dim",
+    "reverseOnExit": true,
     "sections": {
       "header": "fade-in",
       "hero": "fade-in",
@@ -24,6 +25,7 @@
   },
   "home": {
     "heroImage": "./assets/img/hero-studio.webp",
+    "heroMediaType": "image",
     "heroAlt": "Audio mixing console faders under warm studio light",
     "heroCaption": "Video & Audio Editor · Music Producer · +84pastel",
     "aboutHeading": "ABOUT ME",
@@ -33,6 +35,7 @@
       "What drives me is the idea of creating music and sound that actually means something — work that lingers with people and leaves a mark on whatever industry or project it's part of."
     ],
     "portraitImage": "./assets/img/portrait.webp",
+    "portraitMediaType": "image",
     "portraitAlt": "Portrait of Phan Quoc Dat",
     "signatureImage": "./assets/img/signature.png",
     "showSignature": true,
@@ -44,6 +47,7 @@
         "title": "Audio",
         "href": "./audio.html",
         "image": "./assets/img/gallery-audio.webp",
+        "mediaType": "image",
         "alt": "Analog reel-to-reel tape machine in studio"
       },
       {
@@ -51,6 +55,7 @@
         "title": "Video",
         "href": "./video.html",
         "image": "./assets/img/gallery-video.webp",
+        "mediaType": "image",
         "alt": "Vietnam Airlines commercial still"
       }
     ]
@@ -364,6 +369,7 @@
     "welcomeItalic": "Thank you for your time reviewing my portfolio.",
     "promptText": "For inquiries and collaborations, reach me directly below.",
     "backdropImage": "./assets/img/contact-studio.webp",
+    "backdropMediaType": "image",
     "displayName": "Phan Quoc Dat (+84pastel)",
     "email": "84pastel@gmail.com",
     "phone": "+84 583-582-447",
