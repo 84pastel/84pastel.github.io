@@ -16,7 +16,7 @@
   <header class="admin-header">
     <div class="admin-brand">
       <h1 class="admin-brand__title">84pastel Studio</h1>
-      <span class="admin-brand__sub">Owner-only manual portfolio editor</span>
+      <span class="admin-brand__sub">Owner-only live visual portfolio editor</span>
     </div>
     <div class="admin-header__actions">
       <a class="btn btn--sm" href="../">View Live Site</a>
@@ -24,7 +24,7 @@
     </div>
   </header>
 
-  <main class="admin-main">
+  <main id="admin-main" class="admin-main">
     <div id="global-status" class="status-banner" role="status" aria-live="polite" hidden></div>
 
     <section id="auth-gate" class="auth-card" aria-labelledby="auth-title">
@@ -56,9 +56,15 @@
     <section id="studio-shell" aria-label="Portfolio Editor Workspace" hidden>
       <div class="studio-toolbar">
         <div class="studio-toolbar__meta">
-          Signed in as <strong id="signed-in-user">@84pastel</strong> · Revision <span id="current-rev">—</span>
+          <span>Signed in as <strong id="signed-in-user">@84pastel</strong> · Revision <span id="current-rev">—</span></span>
+          <span id="draft-status" class="draft-pill">Published</span>
         </div>
         <div class="studio-toolbar__actions">
+          <div class="mode-group" role="group" aria-label="Workspace layout">
+            <button type="button" class="btn btn--sm mode-btn" data-layout="split" aria-pressed="true">Split View</button>
+            <button type="button" class="btn btn--sm mode-btn" data-layout="editor" aria-pressed="false">Editor Only</button>
+            <button type="button" class="btn btn--sm mode-btn" data-layout="preview" aria-pressed="false">Preview Only</button>
+          </div>
           <button id="reload-btn" class="btn btn--sm" type="button">Reload Latest</button>
           <button id="export-json-btn" class="btn btn--sm" type="button">Export JSON</button>
           <label class="btn btn--sm" for="import-json-input">Import JSON</label>
@@ -67,17 +73,41 @@
         </div>
       </div>
 
-      <div class="tabs" role="tablist" aria-label="Portfolio sections">
-        <button id="tab-home" class="tab-btn" role="tab" type="button" aria-selected="true" aria-controls="panel-home" data-tab="home">Home</button>
-        <button id="tab-audio" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-audio" data-tab="audio">Audio</button>
-        <button id="tab-video" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-video" data-tab="video">Video</button>
-        <button id="tab-contact" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-contact" data-tab="contact">Contact</button>
-      </div>
+      <div id="studio-workbench" class="studio-workbench" data-layout="split">
+        <div class="studio-editor">
+          <div class="tabs" role="tablist" aria-label="Portfolio sections">
+            <button id="tab-home" class="tab-btn" role="tab" type="button" aria-selected="true" aria-controls="panel-home" data-tab="home">Home</button>
+            <button id="tab-audio" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-audio" data-tab="audio">Audio</button>
+            <button id="tab-video" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-video" data-tab="video">Video</button>
+            <button id="tab-contact" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-contact" data-tab="contact">Contact</button>
+          </div>
 
-      <div id="panel-home" role="tabpanel" aria-labelledby="tab-home"></div>
-      <div id="panel-audio" role="tabpanel" aria-labelledby="tab-audio" hidden></div>
-      <div id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden></div>
-      <div id="panel-contact" role="tabpanel" aria-labelledby="tab-contact" hidden></div>
+          <div id="panel-home" role="tabpanel" aria-labelledby="tab-home"></div>
+          <div id="panel-audio" role="tabpanel" aria-labelledby="tab-audio" hidden></div>
+          <div id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden></div>
+          <div id="panel-contact" role="tabpanel" aria-labelledby="tab-contact" hidden></div>
+        </div>
+
+        <aside class="studio-preview" aria-label="Live Website Preview">
+          <div class="preview-chrome">
+            <div class="preview-pills" role="group" aria-label="Preview page">
+              <button type="button" class="preview-pill" data-preview-page="home" aria-pressed="true">Home</button>
+              <button type="button" class="preview-pill" data-preview-page="audio" aria-pressed="false">Audio</button>
+              <button type="button" class="preview-pill" data-preview-page="video" aria-pressed="false">Video</button>
+              <button type="button" class="preview-pill" data-preview-page="contact" aria-pressed="false">Contact</button>
+            </div>
+            <div class="preview-pills" role="group" aria-label="Preview viewport width">
+              <button type="button" class="preview-pill" data-viewport="desktop" aria-pressed="true">Desktop</button>
+              <button type="button" class="preview-pill" data-viewport="tablet" aria-pressed="false">Tablet</button>
+              <button type="button" class="preview-pill" data-viewport="mobile" aria-pressed="false">Mobile</button>
+              <button id="preview-refresh-btn" class="btn btn--sm" type="button">Refresh</button>
+            </div>
+          </div>
+          <div id="preview-stage" class="preview-stage" data-viewport="desktop">
+            <iframe id="preview-frame" class="preview-frame" title="Live portfolio preview" src="about:blank"></iframe>
+          </div>
+        </aside>
+      </div>
     </section>
   </main>
 </body>

@@ -7,6 +7,13 @@
 
 (() => {
   const DATA_URL = './data/portfolio.json';
+  const isPreview =
+    window.parent !== window &&
+    new URLSearchParams(window.location.search).get('preview') === '1';
+
+  let currentData = null;
+  let previewOverrides = {};
+  let audioEventsBound = false;
 
   function safeHref(url) {
     if (typeof url !== 'string') return '#';
@@ -28,6 +35,10 @@
   function safeMediaUrl(url) {
     if (typeof url !== 'string') return '';
     const trimmed = url.trim();
+    if (isPreview && Object.prototype.hasOwnProperty.call(previewOverrides, trimmed)) {
+      const mapped = String(previewOverrides[trimmed] || '').trim();
+      if (mapped.startsWith('blob:')) return mapped;
+    }
     if (trimmed.startsWith('./') || trimmed.startsWith('/')) return trimmed;
     try {
       const parsed = new URL(trimmed);
@@ -451,20 +462,102 @@
     }
   }
 
-  function initAudioPage(data, lightbox, forceRenderIndex) {
-    const audioData = data.audio;
+  let videoEventsBound = false;
+
+  function renderAudioRoute(lightbox) {
+    const audioData = currentData?.audio;
     if (!audioData || !Array.isArray(audioData.collections)) return;
 
     const indexSection = document.getElementById('audio-index');
     const detailSection = document.getElementById('audio-detail');
     const detailSubbar = document.getElementById('audio-detail-subbar');
     const detailCrumb = document.getElementById('audio-detail-crumb');
-    const gridIndex = document.getElementById('audio-collections-grid');
     const gridTracks = document.getElementById('audio-tracks-grid');
     const mainTitle = document.getElementById('audio-main-title');
     const mainIntro = document.getElementById('audio-main-intro');
     const detailCredit = document.getElementById('audio-detail-credit');
     const detailDesc = document.getElementById('audio-detail-description');
+
+    const slug = decodeURIComponent(window.location.hash.replace(/^#/, '').trim());
+    const col = slug ? audioData.collections.find((c) => c.id === slug) : null;
+
+    if (!col) {
+      if (indexSection) indexSection.hidden = false;
+      if (detailSection) detailSection.hidden = true;
+      if (detailSubbar) detailSubbar.hidden = true;
+      if (mainTitle) mainTitle.textContent = audioData.heading || 'AUDIO';
+      if (mainIntro) {
+        mainIntro.hidden = false;
+        mainIntro.textContent = audioData.intro || '';
+      }
+      if (detailCredit) detailCredit.hidden = true;
+      if (detailDesc) detailDesc.hidden = true;
+      document.title = 'Audio — PHAN QUOC DAT (+84pastel)';
+      return;
+    }
+
+    if (indexSection) indexSection.hidden = true;
+    if (detailSection) detailSection.hidden = false;
+    if (detailSubbar) detailSubbar.hidden = false;
+    if (detailCrumb) detailCrumb.textContent = col.title;
+    if (mainTitle) mainTitle.textContent = col.title;
+    if (mainIntro) mainIntro.hidden = true;
+
+    if (detailCredit) {
+      detailCredit.hidden = !col.credit;
+      detailCredit.textContent = col.credit || '';
+    }
+    if (detailDesc) {
+      detailDesc.hidden = !col.description;
+      detailDesc.textContent = col.description || '';
+    }
+
+    document.title = `${col.title} · Audio — PHAN QUOC DAT (+84pastel)`;
+
+    if (gridTracks) {
+      gridTracks.replaceChildren();
+      const tracks = Array.isArray(col.tracks) ? col.tracks : [];
+      const itemsWithCredit = tracks.map((t) => ({ ...t, credit: col.credit }));
+
+      tracks.forEach((track, idx) => {
+        const isSquare = track.artworkAspect === 'square';
+        const tile = el('button', {
+          type: 'button',
+          className: 'media-tile'
+        }, [
+          el('div', {
+            className: `media-tile__thumb-wrap ${isSquare ? 'media-tile__thumb-wrap--square' : ''}`
+          }, [
+            el('img', {
+              className: 'media-tile__img',
+              src: safeMediaUrl(track.artwork),
+              alt: track.artworkAlt || track.title,
+              width: isSquare ? '720' : '960',
+              height: isSquare ? '720' : '540',
+              loading: idx < 3 ? 'eager' : 'lazy',
+              decoding: 'async'
+            }),
+            el('span', { className: 'media-tile__play', 'aria-hidden': 'true' }, [svgIcon('play')]),
+            track.duration ? el('span', { className: 'media-tile__duration', textContent: track.duration }) : null
+          ]),
+          el('div', { className: 'media-tile__body' }, [
+            el('h2', { className: 'media-tile__title', textContent: track.title }),
+            el('p', { className: 'media-tile__sub', textContent: track.artist })
+          ])
+        ]);
+        tile.addEventListener('click', () => {
+          if (lightbox) lightbox.open('audio', itemsWithCredit, idx);
+        });
+        gridTracks.appendChild(tile);
+      });
+    }
+  }
+
+  function renderAudioPage(data, lightbox, forceRenderIndex) {
+    const audioData = data.audio;
+    if (!audioData || !Array.isArray(audioData.collections)) return;
+
+    const gridIndex = document.getElementById('audio-collections-grid');
     const backBtn = document.getElementById('audio-back-btn');
 
     if (forceRenderIndex && gridIndex) {
@@ -490,95 +583,38 @@
       });
     }
 
-    function renderRoute() {
-      const slug = decodeURIComponent(window.location.hash.replace(/^#/, '').trim());
-      const col = slug ? audioData.collections.find((c) => c.id === slug) : null;
-
-      if (!col) {
-        if (indexSection) indexSection.hidden = false;
-        if (detailSection) detailSection.hidden = true;
-        if (detailSubbar) detailSubbar.hidden = true;
-        if (mainTitle) mainTitle.textContent = audioData.heading || 'AUDIO';
-        if (mainIntro) {
-          mainIntro.hidden = false;
-          mainIntro.textContent = audioData.intro || '';
-        }
-        if (detailCredit) detailCredit.hidden = true;
-        if (detailDesc) detailDesc.hidden = true;
-        document.title = 'Audio — PHAN QUOC DAT (+84pastel)';
-        return;
-      }
-
-      if (indexSection) indexSection.hidden = true;
-      if (detailSection) detailSection.hidden = false;
-      if (detailSubbar) detailSubbar.hidden = false;
-      if (detailCrumb) detailCrumb.textContent = col.title;
-      if (mainTitle) mainTitle.textContent = col.title;
-      if (mainIntro) mainIntro.hidden = true;
-
-      if (detailCredit) {
-        detailCredit.hidden = !col.credit;
-        detailCredit.textContent = col.credit || '';
-      }
-      if (detailDesc) {
-        detailDesc.hidden = !col.description;
-        detailDesc.textContent = col.description || '';
-      }
-
-      document.title = `${col.title} · Audio — PHAN QUOC DAT (+84pastel)`;
-
-      if (gridTracks) {
-        gridTracks.replaceChildren();
-        const tracks = Array.isArray(col.tracks) ? col.tracks : [];
-        const itemsWithCredit = tracks.map((t) => ({ ...t, credit: col.credit }));
-
-        tracks.forEach((track, idx) => {
-          const isSquare = track.artworkAspect === 'square';
-          const tile = el('button', {
-            type: 'button',
-            className: 'media-tile'
-          }, [
-            el('div', {
-              className: `media-tile__thumb-wrap ${isSquare ? 'media-tile__thumb-wrap--square' : ''}`
-            }, [
-              el('img', {
-                className: 'media-tile__img',
-                src: safeMediaUrl(track.artwork),
-                alt: track.artworkAlt || track.title,
-                width: isSquare ? '720' : '960',
-                height: isSquare ? '720' : '540',
-                loading: idx < 3 ? 'eager' : 'lazy',
-                decoding: 'async'
-              }),
-              el('span', { className: 'media-tile__play', 'aria-hidden': 'true' }, [svgIcon('play')]),
-              track.duration ? el('span', { className: 'media-tile__duration', textContent: track.duration }) : null
-            ]),
-            el('div', { className: 'media-tile__body' }, [
-              el('h2', { className: 'media-tile__title', textContent: track.title }),
-              el('p', { className: 'media-tile__sub', textContent: track.artist })
-            ])
-          ]);
-          tile.addEventListener('click', () => {
-            if (lightbox) lightbox.open('audio', itemsWithCredit, idx);
-          });
-          gridTracks.appendChild(tile);
+    if (!audioEventsBound) {
+      audioEventsBound = true;
+      if (backBtn) {
+        backBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          history.pushState(null, '', window.location.pathname + window.location.search);
+          renderAudioRoute(lightbox);
+          if (isPreview) {
+            window.parent.postMessage({
+              type: '84pastel-preview-nav',
+              page: 'audio',
+              hash: ''
+            }, window.location.origin);
+          }
         });
       }
-    }
-
-    if (backBtn) {
-      backBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        history.pushState(null, '', window.location.pathname + window.location.search);
-        renderRoute();
+      window.addEventListener('hashchange', () => {
+        renderAudioRoute(lightbox);
+        if (isPreview) {
+          window.parent.postMessage({
+            type: '84pastel-preview-nav',
+            page: 'audio',
+            hash: window.location.hash
+          }, window.location.origin);
+        }
       });
     }
 
-    window.addEventListener('hashchange', renderRoute);
-    renderRoute();
+    renderAudioRoute(lightbox);
   }
 
-  function initVideoPage(data, lightbox, forceRender) {
+  function renderVideoPage(data, lightbox, forceRender) {
     const videoData = data.video;
     if (!videoData || !Array.isArray(videoData.sections)) return;
 
@@ -589,11 +625,6 @@
       if (headingEl) headingEl.textContent = videoData.heading || 'VIDEO';
       if (introEl) introEl.textContent = videoData.intro || '';
     }
-
-    const flatItems = [];
-    videoData.sections.forEach((sec) => {
-      if (Array.isArray(sec.items)) flatItems.push(...sec.items);
-    });
 
     if (forceRender && container) {
       container.replaceChildren();
@@ -630,9 +661,6 @@
               el('p', { className: 'media-tile__sub', textContent: item.role })
             ])
           ]);
-          tile.addEventListener('click', () => {
-            if (lightbox) lightbox.open('video', flatItems, itemIdx);
-          });
           grid.appendChild(tile);
         });
 
@@ -640,12 +668,21 @@
         group.appendChild(grid);
         container.appendChild(group);
       });
-    } else if (container) {
-      container.querySelectorAll('[data-video-index]').forEach((btn) => {
+    }
+
+    if (!videoEventsBound && container) {
+      videoEventsBound = true;
+      container.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-video-index]');
+        if (!btn) return;
         const idx = Number(btn.getAttribute('data-video-index')) || 0;
-        btn.addEventListener('click', () => {
-          if (lightbox) lightbox.open('video', flatItems, idx);
+        const flatItems = [];
+        (currentData?.video?.sections || []).forEach((sec) => {
+          if (Array.isArray(sec.items)) flatItems.push(...sec.items);
         });
+        if (lightbox && flatItems[idx]) {
+          lightbox.open('video', flatItems, idx);
+        }
       });
     }
   }
@@ -659,11 +696,17 @@
     const italic = document.getElementById('contact-italic');
     const prompt = document.getElementById('contact-prompt');
     const linksList = document.getElementById('contact-links-list');
+    const sigImg = document.querySelector('.contact-card__signature');
 
     if (bg && c.backdropImage) bg.src = safeMediaUrl(c.backdropImage);
     if (heading) heading.textContent = c.heading || 'CONTACT';
     if (italic) italic.textContent = c.welcomeItalic || '';
     if (prompt) prompt.textContent = c.promptText || '';
+    if (sigImg) {
+      const showSig = data.home?.showSignature !== false && Boolean(data.home?.signatureImage);
+      sigImg.hidden = !showSig;
+      if (showSig) sigImg.src = safeMediaUrl(data.home.signatureImage);
+    }
 
     if (linksList) {
       linksList.replaceChildren();
@@ -702,6 +745,73 @@
     }
   }
 
+  function renderPage(data, lightbox, forceRender) {
+    const page = document.body.dataset.page || 'home';
+    if (forceRender) {
+      syncSharedChrome(data);
+    }
+    if (page === 'home' && forceRender) {
+      hydrateHome(data);
+    } else if (page === 'audio') {
+      renderAudioPage(data, lightbox, forceRender);
+    } else if (page === 'video') {
+      renderVideoPage(data, lightbox, forceRender);
+    } else if (page === 'contact' && forceRender) {
+      hydrateContact(data);
+    }
+  }
+
+  function setupPreviewBridge(lightbox) {
+    if (!isPreview) return;
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return;
+      const msg = event.data;
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === '84pastel-preview' && msg.payload) {
+        previewOverrides = msg.previewOverrides || {};
+        currentData = msg.payload;
+        renderPage(currentData, lightbox, true);
+      } else if (msg.type === '84pastel-preview-hash') {
+        const rawHash = String(msg.hash || '').trim();
+        const nextHash = rawHash ? (rawHash.startsWith('#') ? rawHash : `#${rawHash}`) : '';
+        history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
+        if ((document.body.dataset.page || '') === 'audio' && currentData) {
+          renderAudioRoute(lightbox);
+        }
+      }
+    });
+
+    // Keep ?preview=1 when navigating between portfolio pages inside the preview pane
+    document.addEventListener('click', (event) => {
+      const anchor = event.target.closest('a[href]');
+      if (!anchor) return;
+      const rawHref = anchor.getAttribute('href') || '';
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || anchor.target === '_blank') {
+        return;
+      }
+      try {
+        const url = new URL(anchor.href, window.location.href);
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname === window.location.pathname && url.hash) return;
+        event.preventDefault();
+        url.searchParams.set('preview', '1');
+        const targetPage = url.pathname.includes('audio') ? 'audio'
+          : url.pathname.includes('video') ? 'video'
+          : url.pathname.includes('contact') ? 'contact' : 'home';
+        window.parent.postMessage({
+          type: '84pastel-preview-nav',
+          page: targetPage,
+          hash: url.hash
+        }, window.location.origin);
+        window.location.href = url.toString();
+      } catch {
+        // Let normal navigation handle malformed hrefs
+      }
+    });
+  }
+
   /* ------------------------------------------------------------------------
      Bootstrap
      ------------------------------------------------------------------------ */
@@ -709,6 +819,8 @@
     const page = document.body.dataset.page || 'home';
     const metaRev = document.querySelector('meta[name="portfolio-rev"]')?.getAttribute('content') || '';
     const lightbox = createLightboxController();
+
+    setupPreviewBridge(lightbox);
 
     let data = null;
     try {
@@ -720,21 +832,18 @@
       // Static markup already covers initial snapshot gracefully
     }
 
-    if (!data) return;
-
-    const changed = Boolean(data.revision && data.revision !== metaRev);
-    if (changed) {
-      syncSharedChrome(data);
+    if (data) {
+      currentData = data;
+      const changed = Boolean(data.revision && data.revision !== metaRev);
+      renderPage(data, lightbox, changed);
     }
 
-    if (page === 'home' && changed) {
-      hydrateHome(data);
-    } else if (page === 'audio') {
-      initAudioPage(data, lightbox, changed);
-    } else if (page === 'video') {
-      initVideoPage(data, lightbox, changed);
-    } else if (page === 'contact' && changed) {
-      hydrateContact(data);
+    if (isPreview) {
+      window.parent.postMessage({
+        type: '84pastel-preview-ready',
+        page,
+        hash: window.location.hash
+      }, window.location.origin);
     }
   }
 

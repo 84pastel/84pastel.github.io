@@ -1,8 +1,8 @@
 /* ==========================================================================
-   PHAN QUOC DAT (+84pastel) — Owner-Only Portfolio Studio Controller (/admin/)
+   PHAN QUOC DAT (+84pastel) — Owner-Only Live Visual Studio (/admin/)
    - Verifies GitHub Fine-Grained PAT with push permission on 84pastel/84pastel.github.io
-   - Loads & commits data/portfolio.json with UTF-8 safe Base64 encoding
-   - Uploads new images, MP3/M4A audio, or MP4 videos into assets/uploads/
+   - Real-time split-screen preview via same-origin postMessage + blob URL overrides
+   - Inline image thumbnails, audio players, and video previews inside editor cards
    ========================================================================== */
 
 (() => {
@@ -11,6 +11,14 @@
   const DATA_PATH = 'data/portfolio.json';
   const STORAGE_KEY = '84pastel_studio_pat';
 
+  const PAGE_URLS = {
+    home: '../index.html?preview=1',
+    audio: '../audio.html?preview=1',
+    video: '../video.html?preview=1',
+    contact: '../contact.html?preview=1'
+  };
+
+  const adminMain = document.getElementById('admin-main');
   const authGate = document.getElementById('auth-gate');
   const authForm = document.getElementById('auth-form');
   const tokenInput = document.getElementById('token-input');
@@ -21,10 +29,15 @@
   const statusBanner = document.getElementById('global-status');
   const signedInUserEl = document.getElementById('signed-in-user');
   const currentRevEl = document.getElementById('current-rev');
+  const draftStatusEl = document.getElementById('draft-status');
   const reloadBtn = document.getElementById('reload-btn');
   const exportBtn = document.getElementById('export-json-btn');
   const importInput = document.getElementById('import-json-input');
   const publishBtn = document.getElementById('publish-btn');
+  const workbench = document.getElementById('studio-workbench');
+  const previewStage = document.getElementById('preview-stage');
+  const previewFrame = document.getElementById('preview-frame');
+  const previewRefreshBtn = document.getElementById('preview-refresh-btn');
 
   const panels = {
     home: document.getElementById('panel-home'),
@@ -33,13 +46,20 @@
     contact: document.getElementById('panel-contact')
   };
   const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+  const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+  const previewPageBtns = Array.from(document.querySelectorAll('[data-preview-page]'));
+  const viewportBtns = Array.from(document.querySelectorAll('[data-viewport]')).filter((b) => b.tagName === 'BUTTON');
 
   let activeToken = '';
   let fileSha = '';
   let portfolio = null;
+  let activePreviewPage = 'home';
+  let previewHash = '';
+  let syncTimer = null;
+  let localPreviewUrls = {};
 
   /* ------------------------------------------------------------------------
-     Safe UTF-8 <-> Base64 helpers & DOM utilities
+     Safe UTF-8 <-> Base64 helpers, URL resolution, & DOM utilities
      ------------------------------------------------------------------------ */
   function utf8ToBase64(str) {
     const bytes = new TextEncoder().encode(str);
@@ -68,6 +88,28 @@
       bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
     }
     return btoa(bin);
+  }
+
+  function resolveAdminMediaUrl(rawUrl) {
+    if (typeof rawUrl !== 'string') return '';
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return '';
+    if (Object.prototype.hasOwnProperty.call(localPreviewUrls, trimmed)) {
+      return localPreviewUrls[trimmed];
+    }
+    if (trimmed.startsWith('./')) {
+      return '../' + trimmed.slice(2);
+    }
+    if (trimmed.startsWith('/')) {
+      return trimmed;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return trimmed;
+    } catch {
+      return '';
+    }
+    return '';
   }
 
   function el(tag, attrs = {}, children = []) {
@@ -108,6 +150,17 @@
     statusBanner.replaceChildren();
   }
 
+  function setDirty(dirty) {
+    if (!draftStatusEl) return;
+    if (dirty) {
+      draftStatusEl.textContent = 'Unsaved changes';
+      draftStatusEl.className = 'draft-pill draft-pill--dirty';
+    } else {
+      draftStatusEl.textContent = 'Published';
+      draftStatusEl.className = 'draft-pill';
+    }
+  }
+
   function slugify(str) {
     return String(str || '')
       .normalize('NFD')
@@ -123,6 +176,89 @@
     const [removed] = arr.splice(index, 1);
     arr.splice(target, 0, removed);
     return true;
+  }
+
+  /* ------------------------------------------------------------------------
+     Live Preview Synchronization
+     ------------------------------------------------------------------------ */
+  function pushPreview() {
+    if (!portfolio || !previewFrame?.contentWindow) return;
+    try {
+      previewFrame.contentWindow.postMessage({
+        type: '84pastel-preview',
+        payload: portfolio,
+        previewOverrides: localPreviewUrls
+      }, window.location.origin);
+    } catch {
+      // Ignore if iframe is still initializing; 84pastel-preview-ready will trigger pushPreview
+    }
+  }
+
+  function markDirtyAndSync(immediate = false) {
+    setDirty(true);
+    if (immediate) {
+      clearTimeout(syncTimer);
+      pushPreview();
+      return;
+    }
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushPreview, 35);
+  }
+
+  function updatePreviewButtons(page) {
+    previewPageBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.previewPage === page ? 'true' : 'false');
+    });
+  }
+
+  function selectTab(target, syncPreview = false) {
+    tabBtns.forEach((b) => {
+      b.setAttribute('aria-selected', b.dataset.tab === target ? 'true' : 'false');
+    });
+    Object.entries(panels).forEach(([name, panel]) => {
+      panel.hidden = name !== target;
+    });
+    if (syncPreview && PAGE_URLS[target] && activePreviewPage !== target) {
+      navigatePreview(target, '');
+    }
+  }
+
+  function navigatePreview(page, hash = '', forceReload = false) {
+    if (!PAGE_URLS[page]) return;
+    const normalizedHash = hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '';
+    const samePage = activePreviewPage === page;
+    activePreviewPage = page;
+    previewHash = normalizedHash;
+    updatePreviewButtons(page);
+
+    if (samePage && !forceReload && previewFrame?.contentWindow) {
+      if (page === 'audio') {
+        previewFrame.contentWindow.postMessage({
+          type: '84pastel-preview-hash',
+          hash: normalizedHash
+        }, window.location.origin);
+      }
+      pushPreview();
+      return;
+    }
+
+    if (previewFrame) {
+      previewFrame.src = `${PAGE_URLS[page]}${normalizedHash}`;
+    }
+  }
+
+  function setLayoutMode(mode) {
+    if (workbench) workbench.dataset.layout = mode;
+    modeBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.layout === mode ? 'true' : 'false');
+    });
+  }
+
+  function setViewport(vp) {
+    if (previewStage) previewStage.dataset.viewport = vp;
+    viewportBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.viewport === vp ? 'true' : 'false');
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -194,24 +330,43 @@
     authGate.hidden = true;
     studioShell.hidden = false;
     signoutBtn.hidden = false;
+    if (adminMain) adminMain.classList.add('admin-main--studio');
+    setDirty(false);
+    setLayoutMode(window.innerWidth >= 1024 ? 'split' : 'editor');
     renderAllPanels();
+    navigatePreview('home', '', true);
+  }
+
+  function revokePreviewUrls() {
+    Object.values(localPreviewUrls).forEach((u) => {
+      try {
+        URL.revokeObjectURL(u);
+      } catch {
+        // Ignore invalid object URLs
+      }
+    });
+    localPreviewUrls = {};
   }
 
   function lockStudio() {
     activeToken = '';
     fileSha = '';
     portfolio = null;
+    clearTimeout(syncTimer);
+    revokePreviewUrls();
     sessionStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(STORAGE_KEY);
     Object.values(panels).forEach((p) => p.replaceChildren());
     studioShell.hidden = true;
     signoutBtn.hidden = true;
     authGate.hidden = false;
+    if (adminMain) adminMain.classList.remove('admin-main--studio');
+    if (previewFrame) previewFrame.src = 'about:blank';
     if (tokenInput) tokenInput.value = '';
     clearStatus();
   }
 
-  async function uploadAssetFile(file, acceptHint, onUploaded) {
+  async function uploadAssetFile(file, onUploaded) {
     if (!file) return;
     if (file.size > 24 * 1024 * 1024) {
       showStatus('error', `File "${file.name}" is ${(file.size / 1e6).toFixed(1)} MB. Keep direct GitHub uploads under 24 MB.`);
@@ -222,6 +377,11 @@
     const cleanBase = slugify(file.name.replace(/\.[^.]+$/, ''));
     const stamp = Date.now().toString(36);
     const repoPath = `assets/uploads/${stamp}-${cleanBase}${ext ? '.' + ext : ''}`;
+    const relativeUrl = `./${repoPath}`;
+
+    // Cache local blob URL right away for instant live preview before GitHub Pages rebuilds
+    const blobUrl = URL.createObjectURL(file);
+    localPreviewUrls[relativeUrl] = blobUrl;
 
     showStatus('ok', `Uploading ${file.name} (${(file.size / 1024).toFixed(0)} KB)...`);
 
@@ -237,10 +397,11 @@
           branch: 'main'
         })
       });
-      const relativeUrl = `./${repoPath}`;
       onUploaded(relativeUrl);
-      showStatus('ok', `Uploaded "${file.name}" to ${relativeUrl}. Remember to click "Publish to Live Site" when done editing.`, res.commit?.html_url || '', 'View upload commit');
+      showStatus('ok', `Uploaded "${file.name}" to ${relativeUrl}. Preview updated live! Click "Publish to Live Site" when done editing.`, res.commit?.html_url || '', 'View upload commit');
     } catch (err) {
+      delete localPreviewUrls[relativeUrl];
+      URL.revokeObjectURL(blobUrl);
       showStatus('error', `Upload failed for "${file.name}": ${err.message}`);
     }
   }
@@ -265,6 +426,7 @@
       });
       fileSha = res.content.sha;
       currentRevEl.textContent = portfolio.revision;
+      setDirty(false);
       showStatus(
         'ok',
         'Published! GitHub Pages will update your live site in ~30–60 seconds.',
@@ -284,43 +446,133 @@
   }
 
   /* ------------------------------------------------------------------------
-     Form Field Builders
+     Form Field Builders (with inline visual image/audio/video previews)
      ------------------------------------------------------------------------ */
   function textField(labelText, value, onChange, { type = 'text', multiline = false, placeholder = '' } = {}) {
     const id = `f-${Math.random().toString(36).slice(2, 9)}`;
     const input = multiline
       ? el('textarea', { id, value: value || '', placeholder })
       : el('input', { id, type, value: value || '', placeholder });
-    input.addEventListener('input', () => onChange(input.value));
+    input.addEventListener('input', () => {
+      onChange(input.value);
+      markDirtyAndSync(false);
+    });
     return el('div', { className: 'field' }, [
       el('label', { for: id, textContent: labelText }),
       input
     ]);
   }
 
-  function mediaField(labelText, value, accept, onChange) {
+  function mediaField(labelText, value, accept, mediaKind, onChange) {
     const id = `m-${Math.random().toString(36).slice(2, 9)}`;
     const fileId = `up-${Math.random().toString(36).slice(2, 9)}`;
     const input = el('input', { id, type: 'text', value: value || '' });
-    input.addEventListener('input', () => onChange(input.value));
-
     const fileInput = el('input', { id: fileId, className: 'upload-input', type: 'file', accept });
+
+    const btnText = mediaKind === 'image' ? 'Upload Image'
+      : mediaKind === 'audio' ? 'Upload Audio'
+      : mediaKind === 'video' ? 'Upload Video' : 'Upload File';
+
+    const controlsChildren = [
+      el('div', { className: 'media-input-row' }, [
+        input,
+        el('label', { className: 'btn btn--sm', for: fileId, textContent: btnText }),
+        fileInput
+      ])
+    ];
+
+    let thumbEl = null;
+    let audioEl = null;
+    let videoEl = null;
+    let videoToggleBtn = null;
+
+    if (mediaKind === 'image') {
+      thumbEl = el('img', {
+        className: 'media-thumb',
+        src: resolveAdminMediaUrl(value) || '../assets/img/favicon.svg',
+        alt: ''
+      });
+      thumbEl.addEventListener('error', () => {
+        if (!thumbEl.src.endsWith('favicon.svg')) {
+          thumbEl.src = '../assets/img/favicon.svg';
+        }
+      });
+    } else if (mediaKind === 'audio') {
+      audioEl = el('audio', {
+        className: 'media-audio-preview',
+        controls: '',
+        preload: 'none',
+        src: resolveAdminMediaUrl(value)
+      });
+      controlsChildren.push(audioEl);
+    } else if (mediaKind === 'video') {
+      videoToggleBtn = el('button', {
+        type: 'button',
+        className: 'btn btn--sm',
+        textContent: 'Preview Video',
+        'aria-expanded': 'false'
+      });
+      videoEl = el('video', {
+        className: 'media-video-preview',
+        controls: '',
+        playsinline: '',
+        preload: 'none',
+        hidden: '',
+        src: resolveAdminMediaUrl(value)
+      });
+      videoToggleBtn.addEventListener('click', () => {
+        const show = videoEl.hidden;
+        videoEl.hidden = !show;
+        videoToggleBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+        videoToggleBtn.textContent = show ? 'Hide Video' : 'Preview Video';
+        if (!show) videoEl.pause();
+      });
+      controlsChildren.push(el('div', { className: 'media-input-row' }, [videoToggleBtn]));
+      controlsChildren.push(videoEl);
+    }
+
+    function updateInlinePreview(nextVal) {
+      const resolved = resolveAdminMediaUrl(nextVal);
+      if (thumbEl) {
+        thumbEl.src = resolved || '../assets/img/favicon.svg';
+      }
+      if (audioEl) {
+        audioEl.pause();
+        if (resolved) audioEl.src = resolved;
+        else audioEl.removeAttribute('src');
+        audioEl.load();
+      }
+      if (videoEl) {
+        videoEl.pause();
+        if (resolved) videoEl.src = resolved;
+        else videoEl.removeAttribute('src');
+        videoEl.load();
+      }
+    }
+
+    input.addEventListener('input', () => {
+      onChange(input.value);
+      updateInlinePreview(input.value);
+      markDirtyAndSync(false);
+    });
+
     fileInput.addEventListener('change', () => {
       const f = fileInput.files?.[0];
       if (!f) return;
-      uploadAssetFile(f, accept, (newUrl) => {
+      uploadAssetFile(f, (newUrl) => {
         input.value = newUrl;
         onChange(newUrl);
+        updateInlinePreview(newUrl);
+        markDirtyAndSync(true);
       });
       fileInput.value = '';
     });
 
     return el('div', { className: 'field' }, [
       el('label', { for: id, textContent: labelText }),
-      el('div', { className: 'media-input-row' }, [
-        input,
-        el('label', { className: 'btn btn--sm', for: fileId, textContent: 'Upload File' }),
-        fileInput
+      el('div', { className: 'media-preview-box' }, [
+        thumbEl,
+        el('div', { className: 'media-controls' }, controlsChildren)
       ])
     ]);
   }
@@ -333,7 +585,6 @@
     host.replaceChildren();
     const h = portfolio.home;
 
-    // Site Identity
     host.appendChild(el('div', { className: 'panel-card' }, [
       el('div', { className: 'panel-card__head' }, [
         el('h2', { className: 'panel-card__title', textContent: 'Brand Header & Hero' })
@@ -343,53 +594,53 @@
         textField('Handle / Subtitle', portfolio.site.handle, (v) => { portfolio.site.handle = v; })
       ]),
       textField('Cover Hero Caption', h.heroCaption, (v) => { h.heroCaption = v; }),
-      el('div', { className: 'field-grid field-grid--2' }, [
-        mediaField('Cover Hero Image', h.heroImage, 'image/*', (v) => { h.heroImage = v; }),
-        textField('Cover Hero Alt Text', h.heroAlt, (v) => { h.heroAlt = v; })
-      ])
+      mediaField('Cover Hero Image', h.heroImage, 'image/*', 'image', (v) => { h.heroImage = v; }),
+      textField('Cover Hero Alt Text', h.heroAlt, (v) => { h.heroAlt = v; })
     ]));
 
-    // About Me
     const parasWrap = el('div', { className: 'nested-list' });
     (h.aboutParagraphs || []).forEach((p, idx) => {
-      parasWrap.appendChild(el('div', { className: 'nested-item' }, [
-        el('div', { className: 'panel-card__head' }, [
-          el('strong', { textContent: `Bio Paragraph ${idx + 1}` }),
-          el('button', {
-            type: 'button',
-            className: 'btn btn--sm btn--danger',
-            textContent: 'Remove',
-            onclick: null
-          })
-        ]),
-        textField('Paragraph Text', p, (v) => { h.aboutParagraphs[idx] = v; }, { multiline: true })
-      ]));
-      const rmBtn = parasWrap.lastChild.querySelector('.btn--danger');
+      const rmBtn = el('button', {
+        type: 'button',
+        className: 'btn btn--sm btn--danger',
+        textContent: 'Remove'
+      });
       rmBtn.addEventListener('click', () => {
         h.aboutParagraphs.splice(idx, 1);
         renderHomePanel();
+        markDirtyAndSync(true);
       });
+
+      parasWrap.appendChild(el('div', { className: 'nested-item' }, [
+        el('div', { className: 'panel-card__head' }, [
+          el('strong', { textContent: `Bio Paragraph ${idx + 1}` }),
+          rmBtn
+        ]),
+        textField('Paragraph Text', p, (v) => { h.aboutParagraphs[idx] = v; }, { multiline: true })
+      ]));
     });
 
     const addParaBtn = el('button', { type: 'button', className: 'btn btn--sm', textContent: '+ Add Paragraph' });
     addParaBtn.addEventListener('click', () => {
       h.aboutParagraphs.push('');
       renderHomePanel();
+      markDirtyAndSync(true);
     });
 
     const sigId = 'show-signature-toggle';
     const sigCheck = el('input', { id: sigId, type: 'checkbox', checked: h.showSignature !== false });
-    sigCheck.addEventListener('change', () => { h.showSignature = sigCheck.checked; });
+    sigCheck.addEventListener('change', () => {
+      h.showSignature = sigCheck.checked;
+      markDirtyAndSync(true);
+    });
 
     host.appendChild(el('div', { className: 'panel-card' }, [
       el('div', { className: 'panel-card__head' }, [
         el('h2', { className: 'panel-card__title', textContent: 'About Me Section' }),
         addParaBtn
       ]),
-      el('div', { className: 'field-grid field-grid--2' }, [
-        textField('Section Heading', h.aboutHeading, (v) => { h.aboutHeading = v; }),
-        mediaField('Portrait Image', h.portraitImage, 'image/*', (v) => { h.portraitImage = v; })
-      ]),
+      textField('Section Heading', h.aboutHeading, (v) => { h.aboutHeading = v; }),
+      mediaField('Portrait Image', h.portraitImage, 'image/*', 'image', (v) => { h.portraitImage = v; }),
       el('div', { className: 'field field--inline' }, [
         sigCheck,
         el('label', { for: sigId, textContent: 'Show handwritten "Dat" signature below bio' })
@@ -397,14 +648,11 @@
       parasWrap
     ]));
 
-    // My Galleries
     const galWrap = el('div', { className: 'nested-list' });
     (h.galleries || []).forEach((g) => {
       galWrap.appendChild(el('div', { className: 'nested-item' }, [
-        el('div', { className: 'field-grid field-grid--2' }, [
-          textField('Card Title', g.title, (v) => { g.title = v; }),
-          mediaField('Vertical Card Cover (4:5)', g.image, 'image/*', (v) => { g.image = v; })
-        ]),
+        textField('Card Title', g.title, (v) => { g.title = v; }),
+        mediaField('Vertical Card Cover (4:5)', g.image, 'image/*', 'image', (v) => { g.image = v; }),
         textField('Image Alt Text', g.alt, (v) => { g.alt = v; })
       ]));
     });
@@ -438,6 +686,7 @@
         tracks: []
       });
       renderAudioPanel();
+      markDirtyAndSync(true);
     });
 
     host.appendChild(el('div', { className: 'panel-card' }, [
@@ -452,14 +701,33 @@
     ]));
 
     a.collections.forEach((col, cIdx) => {
+      const previewColBtn = el('button', { type: 'button', className: 'btn btn--sm', textContent: 'Preview Collection' });
       const upCol = el('button', { type: 'button', className: 'btn btn--sm', textContent: 'Up', disabled: cIdx === 0 ? '' : null });
       const dnCol = el('button', { type: 'button', className: 'btn btn--sm', textContent: 'Down', disabled: cIdx === a.collections.length - 1 ? '' : null });
-      const delCol = el('button', { type: 'button', className: 'btn btn--sm btn--danger', textContent: 'Delete Collection' });
+      const delCol = el('button', { type: 'button', className: 'btn btn--sm btn--danger', textContent: 'Delete' });
       const addTrackBtn = el('button', { type: 'button', className: 'btn btn--sm', textContent: '+ Add Track' });
 
-      upCol.addEventListener('click', () => { if (moveItem(a.collections, cIdx, -1)) renderAudioPanel(); });
-      dnCol.addEventListener('click', () => { if (moveItem(a.collections, cIdx, 1)) renderAudioPanel(); });
-      delCol.addEventListener('click', () => { a.collections.splice(cIdx, 1); renderAudioPanel(); });
+      previewColBtn.addEventListener('click', () => {
+        if (workbench?.dataset.layout === 'editor') setLayoutMode('split');
+        navigatePreview('audio', `#${encodeURIComponent(col.id)}`);
+      });
+      upCol.addEventListener('click', () => {
+        if (moveItem(a.collections, cIdx, -1)) {
+          renderAudioPanel();
+          markDirtyAndSync(true);
+        }
+      });
+      dnCol.addEventListener('click', () => {
+        if (moveItem(a.collections, cIdx, 1)) {
+          renderAudioPanel();
+          markDirtyAndSync(true);
+        }
+      });
+      delCol.addEventListener('click', () => {
+        a.collections.splice(cIdx, 1);
+        renderAudioPanel();
+        markDirtyAndSync(true);
+      });
       addTrackBtn.addEventListener('click', () => {
         col.tracks.push({
           id: `track-${Date.now().toString(36)}`,
@@ -472,17 +740,32 @@
           audioSrc: ''
         });
         renderAudioPanel();
+        markDirtyAndSync(true);
       });
 
       const tracksList = el('div', { className: 'nested-list' });
       (col.tracks || []).forEach((trk, tIdx) => {
         const upTrk = el('button', { type: 'button', className: 'btn btn--sm', textContent: 'Up', disabled: tIdx === 0 ? '' : null });
         const dnTrk = el('button', { type: 'button', className: 'btn btn--sm', textContent: 'Down', disabled: tIdx === col.tracks.length - 1 ? '' : null });
-        const delTrk = el('button', { type: 'button', className: 'btn btn--sm btn--danger', textContent: 'Remove Track' });
+        const delTrk = el('button', { type: 'button', className: 'btn btn--sm btn--danger', textContent: 'Remove' });
 
-        upTrk.addEventListener('click', () => { if (moveItem(col.tracks, tIdx, -1)) renderAudioPanel(); });
-        dnTrk.addEventListener('click', () => { if (moveItem(col.tracks, tIdx, 1)) renderAudioPanel(); });
-        delTrk.addEventListener('click', () => { col.tracks.splice(tIdx, 1); renderAudioPanel(); });
+        upTrk.addEventListener('click', () => {
+          if (moveItem(col.tracks, tIdx, -1)) {
+            renderAudioPanel();
+            markDirtyAndSync(true);
+          }
+        });
+        dnTrk.addEventListener('click', () => {
+          if (moveItem(col.tracks, tIdx, 1)) {
+            renderAudioPanel();
+            markDirtyAndSync(true);
+          }
+        });
+        delTrk.addEventListener('click', () => {
+          col.tracks.splice(tIdx, 1);
+          renderAudioPanel();
+          markDirtyAndSync(true);
+        });
 
         const aspectId = `asp-${cIdx}-${tIdx}`;
         const aspectSel = el('select', { id: aspectId }, [
@@ -490,7 +773,10 @@
           el('option', { value: 'wide', textContent: 'Widescreen (16:10)' })
         ]);
         aspectSel.value = trk.artworkAspect === 'square' ? 'square' : 'wide';
-        aspectSel.addEventListener('change', () => { trk.artworkAspect = aspectSel.value; });
+        aspectSel.addEventListener('change', () => {
+          trk.artworkAspect = aspectSel.value;
+          markDirtyAndSync(true);
+        });
 
         tracksList.appendChild(el('div', { className: 'nested-item' }, [
           el('div', { className: 'panel-card__head' }, [
@@ -508,26 +794,22 @@
               aspectSel
             ])
           ]),
-          el('div', { className: 'field-grid field-grid--2' }, [
-            mediaField('Track Artwork Image', trk.artwork, 'image/*', (v) => { trk.artwork = v; }),
-            mediaField('Audio File (MP3 / M4A / WAV)', trk.audioSrc, 'audio/*', (v) => { trk.audioSrc = v; })
-          ])
+          mediaField('Track Artwork Image', trk.artwork, 'image/*', 'image', (v) => { trk.artwork = v; }),
+          mediaField('Audio File (MP3 / M4A / WAV)', trk.audioSrc, 'audio/*', 'audio', (v) => { trk.audioSrc = v; })
         ]));
       });
 
       host.appendChild(el('div', { className: 'panel-card' }, [
         el('div', { className: 'panel-card__head' }, [
-          el('h3', { className: 'panel-card__title', textContent: `Collection: ${col.title}` }),
-          el('div', { className: 'panel-card__actions' }, [addTrackBtn, upCol, dnCol, delCol])
+          el('h3', { className: 'panel-card__title', textContent: col.title }),
+          el('div', { className: 'panel-card__actions' }, [previewColBtn, addTrackBtn, upCol, dnCol, delCol])
         ]),
         el('div', { className: 'field-grid field-grid--2' }, [
           textField('Collection Title', col.title, (v) => { col.title = v; }),
           textField('URL Slug (#hash)', col.id, (v) => { col.id = slugify(v); })
         ]),
-        el('div', { className: 'field-grid field-grid--2' }, [
-          textField('Role / Credit Line', col.credit, (v) => { col.credit = v; }),
-          mediaField('Collection Cover (3:4)', col.cover, 'image/*', (v) => { col.cover = v; })
-        ]),
+        textField('Role / Credit Line', col.credit, (v) => { col.credit = v; }),
+        mediaField('Collection Cover (3:4)', col.cover, 'image/*', 'image', (v) => { col.cover = v; }),
         textField('Description', col.description, (v) => { col.description = v; }),
         tracksList
       ]));
@@ -547,6 +829,7 @@
         items: []
       });
       renderVideoPanel();
+      markDirtyAndSync(true);
     });
 
     host.appendChild(el('div', { className: 'panel-card' }, [
@@ -575,10 +858,12 @@
           videoSrc: ''
         });
         renderVideoPanel();
+        markDirtyAndSync(true);
       });
       delSecBtn.addEventListener('click', () => {
         v.sections.splice(sIdx, 1);
         renderVideoPanel();
+        markDirtyAndSync(true);
       });
 
       const itemsWrap = el('div', { className: 'nested-list' });
@@ -587,9 +872,23 @@
         const dn = el('button', { type: 'button', className: 'btn btn--sm', textContent: 'Down', disabled: iIdx === sec.items.length - 1 ? '' : null });
         const del = el('button', { type: 'button', className: 'btn btn--sm btn--danger', textContent: 'Remove' });
 
-        up.addEventListener('click', () => { if (moveItem(sec.items, iIdx, -1)) renderVideoPanel(); });
-        dn.addEventListener('click', () => { if (moveItem(sec.items, iIdx, 1)) renderVideoPanel(); });
-        del.addEventListener('click', () => { sec.items.splice(iIdx, 1); renderVideoPanel(); });
+        up.addEventListener('click', () => {
+          if (moveItem(sec.items, iIdx, -1)) {
+            renderVideoPanel();
+            markDirtyAndSync(true);
+          }
+        });
+        dn.addEventListener('click', () => {
+          if (moveItem(sec.items, iIdx, 1)) {
+            renderVideoPanel();
+            markDirtyAndSync(true);
+          }
+        });
+        del.addEventListener('click', () => {
+          sec.items.splice(iIdx, 1);
+          renderVideoPanel();
+          markDirtyAndSync(true);
+        });
 
         itemsWrap.appendChild(el('div', { className: 'nested-item' }, [
           el('div', { className: 'panel-card__head' }, [
@@ -601,10 +900,8 @@
             textField('Duration (e.g. 0:30)', item.duration, (val) => { item.duration = val; })
           ]),
           textField('Role / Position', item.role, (val) => { item.role = val; }),
-          el('div', { className: 'field-grid field-grid--2' }, [
-            mediaField('Poster Still Image', item.poster, 'image/*', (val) => { item.poster = val; }),
-            mediaField('Video File (MP4 / WebM)', item.videoSrc, 'video/mp4,video/webm', (val) => { item.videoSrc = val; })
-          ])
+          mediaField('Poster Still Image', item.poster, 'image/*', 'image', (val) => { item.poster = val; }),
+          mediaField('Video File (MP4 / WebM)', item.videoSrc, 'video/mp4,video/webm', 'video', (val) => { item.videoSrc = val; })
         ]));
       });
 
@@ -628,6 +925,7 @@
     addLinkBtn.addEventListener('click', () => {
       c.links.push({ label: 'Instagram', url: 'https://instagram.com/', icon: 'link' });
       renderContactPanel();
+      markDirtyAndSync(true);
     });
 
     const linksWrap = el('div', { className: 'nested-list' });
@@ -636,9 +934,23 @@
       const dn = el('button', { type: 'button', className: 'btn btn--sm', textContent: 'Down', disabled: idx === c.links.length - 1 ? '' : null });
       const del = el('button', { type: 'button', className: 'btn btn--sm btn--danger', textContent: 'Remove' });
 
-      up.addEventListener('click', () => { if (moveItem(c.links, idx, -1)) renderContactPanel(); });
-      dn.addEventListener('click', () => { if (moveItem(c.links, idx, 1)) renderContactPanel(); });
-      del.addEventListener('click', () => { c.links.splice(idx, 1); renderContactPanel(); });
+      up.addEventListener('click', () => {
+        if (moveItem(c.links, idx, -1)) {
+          renderContactPanel();
+          markDirtyAndSync(true);
+        }
+      });
+      dn.addEventListener('click', () => {
+        if (moveItem(c.links, idx, 1)) {
+          renderContactPanel();
+          markDirtyAndSync(true);
+        }
+      });
+      del.addEventListener('click', () => {
+        c.links.splice(idx, 1);
+        renderContactPanel();
+        markDirtyAndSync(true);
+      });
 
       linksWrap.appendChild(el('div', { className: 'nested-item' }, [
         el('div', { className: 'panel-card__head' }, [
@@ -669,7 +981,7 @@
         textField('Email', c.email, (v) => { c.email = v; }, { type: 'email' }),
         textField('Phone', c.phone, (v) => { c.phone = v; })
       ]),
-      mediaField('Contact Backdrop Image', c.backdropImage, 'image/*', (v) => { c.backdropImage = v; }),
+      mediaField('Contact Backdrop Image', c.backdropImage, 'image/*', 'image', (v) => { c.backdropImage = v; }),
       linksWrap
     ]));
   }
@@ -682,18 +994,64 @@
   }
 
   /* ------------------------------------------------------------------------
-     Tab Switching & Event Listeners
+     Tab Switching, Preview Bridge & Event Listeners
      ------------------------------------------------------------------------ */
   tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const target = btn.dataset.tab;
-      tabBtns.forEach((b) => {
-        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-      });
-      Object.entries(panels).forEach(([name, panel]) => {
-        panel.hidden = name !== target;
-      });
+      selectTab(btn.dataset.tab, true);
     });
+  });
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setLayoutMode(btn.dataset.layout);
+      if (btn.dataset.layout !== 'editor') {
+        pushPreview();
+      }
+    });
+  });
+
+  previewPageBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.previewPage;
+      selectTab(target, false);
+      navigatePreview(target, '');
+    });
+  });
+
+  viewportBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setViewport(btn.dataset.viewport);
+    });
+  });
+
+  if (previewRefreshBtn) {
+    previewRefreshBtn.addEventListener('click', () => {
+      navigatePreview(activePreviewPage, previewHash, true);
+    });
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
+    if (!previewFrame || event.source !== previewFrame.contentWindow) return;
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object') return;
+
+    if (msg.type === '84pastel-preview-ready') {
+      if (msg.page && PAGE_URLS[msg.page]) {
+        activePreviewPage = msg.page;
+        previewHash = msg.hash || '';
+        updatePreviewButtons(msg.page);
+      }
+      pushPreview();
+    } else if (msg.type === '84pastel-preview-nav') {
+      if (msg.page && PAGE_URLS[msg.page]) {
+        activePreviewPage = msg.page;
+        previewHash = msg.hash || '';
+        updatePreviewButtons(msg.page);
+        selectTab(msg.page, false);
+      }
+    }
   });
 
   authForm.addEventListener('submit', async (e) => {
@@ -720,7 +1078,9 @@
       fileSha = res.sha;
       portfolio = JSON.parse(base64ToUtf8(res.content));
       currentRevEl.textContent = portfolio.revision || '—';
+      setDirty(false);
       renderAllPanels();
+      pushPreview();
       showStatus('ok', 'Reloaded latest live content from GitHub.');
     } catch (err) {
       showStatus('error', `Could not reload: ${err.message}`);
@@ -748,7 +1108,8 @@
       }
       portfolio = parsed;
       renderAllPanels();
-      showStatus('ok', 'Imported backup JSON into editor. Review your sections and click "Publish to Live Site" to save.');
+      markDirtyAndSync(true);
+      showStatus('ok', 'Imported backup JSON into editor & preview. Review your sections and click "Publish to Live Site" to save.');
     } catch (err) {
       showStatus('error', `Invalid JSON file: ${err.message}`);
     }
