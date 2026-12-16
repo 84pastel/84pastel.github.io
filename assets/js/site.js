@@ -223,7 +223,7 @@
           el('p', { className: 'lightbox__subtitle', textContent: item.role }),
           item.duration ? el('p', { className: 'lightbox__credit', textContent: `Duration: ${item.duration}` }) : null
         ]);
-        stageContent.append(video, meta);
+        stageContent.appendChild(el('div', { className: 'lightbox__slide' }, [video, meta]));
       } else {
         const artwork = el('img', {
           className: 'lightbox__artwork',
@@ -250,7 +250,7 @@
           }),
           item.credit ? el('p', { className: 'lightbox__credit', textContent: item.credit }) : null
         ]);
-        stageContent.append(artwork, audio, meta);
+        stageContent.appendChild(el('div', { className: 'lightbox__slide' }, [artwork, audio, meta]));
       }
 
       if (thumbsEl) {
@@ -359,6 +359,164 @@
   }
 
   /* ------------------------------------------------------------------------
+     Editorial Scroll Reveal & Motion Preset Engine
+     ------------------------------------------------------------------------ */
+  const VALID_PACES = new Set(['reference', 'balanced', 'snappy']);
+  const VALID_HOVERS = new Set(['soft-dim', 'editorial-lift', 'minimal']);
+  const VALID_PRESETS = new Set([
+    'editorial-split',
+    'fade-in',
+    'fade-up',
+    'fade-down',
+    'fade-left',
+    'fade-right',
+    'zoom-out',
+    'stagger-up',
+    'none'
+  ]);
+  const DEFAULT_ANIMATIONS = {
+    pace: 'reference',
+    cardHover: 'soft-dim',
+    sections: {
+      header: 'fade-in',
+      hero: 'fade-in',
+      about: 'editorial-split',
+      galleries: 'editorial-split',
+      audioIndex: 'fade-in',
+      audioDetail: 'fade-up',
+      video: 'editorial-split',
+      contact: 'fade-in',
+      footer: 'editorial-split'
+    }
+  };
+
+  let revealObserver = null;
+
+  function normalizeAnimations(data) {
+    const raw = data && typeof data.animations === 'object' ? data.animations : {};
+    const rawSecs = raw && typeof raw.sections === 'object' ? raw.sections : {};
+    const sections = {};
+    for (const [k, def] of Object.entries(DEFAULT_ANIMATIONS.sections)) {
+      const candidate = rawSecs?.[k];
+      sections[k] = VALID_PRESETS.has(candidate) ? candidate : def;
+    }
+    return {
+      pace: VALID_PACES.has(raw?.pace) ? raw.pace : DEFAULT_ANIMATIONS.pace,
+      cardHover: VALID_HOVERS.has(raw?.cardHover) ? raw.cardHover : DEFAULT_ANIMATIONS.cardHover,
+      sections
+    };
+  }
+
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function stampAnimIndices(secEl) {
+    if (!secEl) return;
+    Array.from(secEl.querySelectorAll('[data-anim-role]')).forEach((node, idx) => {
+      node.style.setProperty('--anim-index', String(Math.min(idx, 8)));
+    });
+    if (secEl.dataset.animSection === 'contact') {
+      Array.from(secEl.querySelectorAll('#contact-links-list > li')).forEach((li, idx) => {
+        li.style.setProperty('--anim-index', String(Math.min(idx, 8)));
+      });
+    }
+  }
+
+  function getRevealObserver() {
+    if (revealObserver || !('IntersectionObserver' in window)) return revealObserver;
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const target = entry.target;
+        target.dataset.animState = 'in';
+        revealObserver.unobserve(target);
+      });
+    }, {
+      rootMargin: '0px 0px -6% 0px',
+      threshold: 0.05
+    });
+    return revealObserver;
+  }
+
+  function applyAnimationsConfig(data, { observe = true } = {}) {
+    const cfg = normalizeAnimations(data);
+    const reduced = prefersReducedMotion();
+
+    document.body.dataset.animPace = cfg.pace;
+    document.body.dataset.cardHover = cfg.cardHover;
+
+    if (!reduced) {
+      document.documentElement.classList.add('js-anim-ready');
+    } else {
+      document.documentElement.classList.remove('js-anim-ready');
+    }
+
+    document.querySelectorAll('[data-anim-section]').forEach((sec) => {
+      const key = sec.dataset.animSection;
+      const preset = cfg.sections[key] || 'fade-in';
+      sec.dataset.animPreset = preset;
+      stampAnimIndices(sec);
+
+      if (reduced || preset === 'none' || !('IntersectionObserver' in window)) {
+        sec.dataset.animState = 'in';
+        if (revealObserver) revealObserver.unobserve(sec);
+        return;
+      }
+
+      if (sec.dataset.animState !== 'in') {
+        if (observe) {
+          const rect = sec.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+            sec.dataset.animState = 'in';
+          } else {
+            sec.dataset.animState = 'pending';
+            const obs = getRevealObserver();
+            if (obs) obs.observe(sec);
+          }
+        } else if (!sec.dataset.animState) {
+          sec.dataset.animState = 'in';
+        }
+      }
+    });
+  }
+
+  function replaySectionAnimation(secEl, shouldScroll = false) {
+    if (!secEl) return;
+    const reduced = prefersReducedMotion();
+    stampAnimIndices(secEl);
+
+    if (shouldScroll) {
+      const key = secEl.dataset.animSection;
+      const behavior = reduced ? 'auto' : 'smooth';
+      if (key === 'header' || key === 'hero') {
+        window.scrollTo({ top: 0, behavior });
+      } else {
+        secEl.scrollIntoView({ behavior, block: 'center' });
+      }
+    }
+
+    if (revealObserver) revealObserver.unobserve(secEl);
+
+    if (reduced || secEl.dataset.animPreset === 'none') {
+      secEl.dataset.animState = 'in';
+      return;
+    }
+
+    if (secEl._animRaf) {
+      cancelAnimationFrame(secEl._animRaf);
+      secEl._animRaf = 0;
+    }
+
+    secEl.dataset.animState = 'reset';
+    void secEl.offsetWidth;
+    secEl._animRaf = requestAnimationFrame(() => {
+      secEl._animRaf = 0;
+      secEl.dataset.animState = 'in';
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Shared Header / Footer Synchronization (when revision changes via /admin/)
      ------------------------------------------------------------------------ */
   function syncSharedChrome(data) {
@@ -443,7 +601,11 @@
     if (galGrid && Array.isArray(h.galleries)) {
       galGrid.replaceChildren();
       h.galleries.forEach((g) => {
-        const card = el('a', { className: 'vertical-card', href: safeHref(g.href) }, [
+        const card = el('a', {
+          className: 'vertical-card',
+          'data-anim-role': 'item',
+          href: safeHref(g.href)
+        }, [
           el('div', { className: 'vertical-card__frame' }, [
             el('img', {
               className: 'vertical-card__img',
@@ -459,6 +621,7 @@
         ]);
         galGrid.appendChild(card);
       });
+      stampAnimIndices(galGrid.closest('[data-anim-section]'));
     }
   }
 
@@ -468,6 +631,7 @@
     const audioData = currentData?.audio;
     if (!audioData || !Array.isArray(audioData.collections)) return;
 
+    const pageSec = document.getElementById('audio-page-section');
     const indexSection = document.getElementById('audio-index');
     const detailSection = document.getElementById('audio-detail');
     const detailSubbar = document.getElementById('audio-detail-subbar');
@@ -480,8 +644,11 @@
 
     const slug = decodeURIComponent(window.location.hash.replace(/^#/, '').trim());
     const col = slug ? audioData.collections.find((c) => c.id === slug) : null;
+    const hasMounted = document.documentElement.classList.contains('js-anim-ready') || Boolean(pageSec?.dataset.animState);
+    const animCfg = normalizeAnimations(currentData);
 
     if (!col) {
+      const switched = Boolean(pageSec && pageSec.dataset.animSection !== 'audioIndex');
       if (indexSection) indexSection.hidden = false;
       if (detailSection) detailSection.hidden = true;
       if (detailSubbar) detailSubbar.hidden = true;
@@ -493,8 +660,23 @@
       if (detailCredit) detailCredit.hidden = true;
       if (detailDesc) detailDesc.hidden = true;
       document.title = 'Audio — PHAN QUOC DAT (+84pastel)';
+
+      if (pageSec) {
+        pageSec.dataset.animSection = 'audioIndex';
+        delete pageSec.dataset.activeCollection;
+        pageSec.dataset.animPreset = animCfg.sections.audioIndex;
+        stampAnimIndices(pageSec);
+        if (hasMounted && switched) {
+          replaySectionAnimation(pageSec, false);
+        }
+      }
       return;
     }
+
+    const switched = Boolean(
+      pageSec &&
+      (pageSec.dataset.animSection !== 'audioDetail' || pageSec.dataset.activeCollection !== col.id)
+    );
 
     if (indexSection) indexSection.hidden = true;
     if (detailSection) detailSection.hidden = false;
@@ -523,7 +705,8 @@
         const isSquare = track.artworkAspect === 'square';
         const tile = el('button', {
           type: 'button',
-          className: 'media-tile'
+          className: 'media-tile',
+          'data-anim-role': 'item'
         }, [
           el('div', {
             className: `media-tile__thumb-wrap ${isSquare ? 'media-tile__thumb-wrap--square' : ''}`
@@ -551,6 +734,16 @@
         gridTracks.appendChild(tile);
       });
     }
+
+    if (pageSec) {
+      pageSec.dataset.animSection = 'audioDetail';
+      pageSec.dataset.activeCollection = col.id;
+      pageSec.dataset.animPreset = animCfg.sections.audioDetail;
+      stampAnimIndices(pageSec);
+      if (hasMounted && switched) {
+        replaySectionAnimation(pageSec, false);
+      }
+    }
   }
 
   function renderAudioPage(data, lightbox, forceRenderIndex) {
@@ -564,7 +757,11 @@
       gridIndex.replaceChildren();
       audioData.collections.forEach((col) => {
         const count = Array.isArray(col.tracks) ? col.tracks.length : 0;
-        const card = el('a', { className: 'vertical-card', href: `#${encodeURIComponent(col.id)}` }, [
+        const card = el('a', {
+          className: 'vertical-card',
+          'data-anim-role': 'item',
+          href: `#${encodeURIComponent(col.id)}`
+        }, [
           el('div', { className: 'vertical-card__frame' }, [
             el('img', {
               className: 'vertical-card__img',
@@ -581,6 +778,7 @@
         ]);
         gridIndex.appendChild(card);
       });
+      stampAnimIndices(gridIndex.closest('[data-anim-section]'));
     }
 
     if (!audioEventsBound) {
@@ -631,7 +829,7 @@
       let globalOffset = 0;
       videoData.sections.forEach((sec) => {
         const group = el('section', { className: 'video-category-group' }, [
-          el('h2', { className: 'video-category-title', textContent: sec.title })
+          el('h2', { className: 'video-category-title', 'data-anim-role': 'heading', textContent: sec.title })
         ]);
         const grid = el('div', { className: 'media-gallery-grid media-gallery-grid--video' });
         const secItems = Array.isArray(sec.items) ? sec.items : [];
@@ -641,6 +839,7 @@
           const tile = el('button', {
             type: 'button',
             className: 'media-tile',
+            'data-anim-role': 'item',
             'data-video-index': String(itemIdx)
           }, [
             el('div', { className: 'media-tile__thumb-wrap media-tile__thumb-wrap--video' }, [
@@ -668,6 +867,7 @@
         group.appendChild(grid);
         container.appendChild(group);
       });
+      stampAnimIndices(container.closest('[data-anim-section]'));
     }
 
     if (!videoEventsBound && container) {
@@ -742,6 +942,7 @@
           ]));
         });
       }
+      stampAnimIndices(linksList.closest('[data-anim-section]'));
     }
   }
 
@@ -773,12 +974,29 @@
         previewOverrides = msg.previewOverrides || {};
         currentData = msg.payload;
         renderPage(currentData, lightbox, true);
+        applyAnimationsConfig(currentData, { observe: false });
       } else if (msg.type === '84pastel-preview-hash') {
         const rawHash = String(msg.hash || '').trim();
         const nextHash = rawHash ? (rawHash.startsWith('#') ? rawHash : `#${rawHash}`) : '';
         history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
         if ((document.body.dataset.page || '') === 'audio' && currentData) {
           renderAudioRoute(lightbox);
+        }
+      } else if (msg.type === '84pastel-preview-replay') {
+        if (msg.section === 'all') {
+          document.querySelectorAll('[data-anim-section]').forEach((sec) => {
+            replaySectionAnimation(sec, false);
+          });
+        } else if (msg.section) {
+          const secKey = String(msg.section);
+          let target = Array.from(document.querySelectorAll('[data-anim-section]'))
+            .find((elNode) => elNode.dataset.animSection === secKey);
+          if (!target && (secKey === 'audioIndex' || secKey === 'audioDetail')) {
+            target = document.getElementById('audio-page-section');
+          }
+          if (target) {
+            replaySectionAnimation(target, true);
+          }
         }
       }
     });
@@ -837,6 +1055,13 @@
       const changed = Boolean(data.revision && data.revision !== metaRev);
       renderPage(data, lightbox, changed);
     }
+
+    applyAnimationsConfig(data || {}, { observe: true });
+
+    const motionMq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    motionMq?.addEventListener?.('change', () => {
+      applyAnimationsConfig(currentData || {}, { observe: false });
+    });
 
     if (isPreview) {
       window.parent.postMessage({

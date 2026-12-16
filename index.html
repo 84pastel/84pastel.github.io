@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PHAN QUOC DAT (+84pastel) — Video &amp; Audio Editor · Music Producer</title>
   <meta name="description" content="Portfolio of Phan Quoc Dat (+84pastel), a Ho Chi Minh City-based video &amp; audio editor and music producer.">
-  <meta name="portfolio-rev" content="2026-12-15T00:00:00Z">
+  <meta name="portfolio-rev" content="2026-12-16T12:55:00Z">
   <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,17 +13,17 @@
   <link rel="stylesheet" href="./assets/css/style.css">
   <script defer src="./assets/js/site.js"></script>
 </head>
-<body data-page="home">
+<body data-page="home" data-anim-pace="reference" data-card-hover="soft-dim">
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="brand-band">
+  <header class="site-header" data-anim-section="header">
+    <div class="brand-band" data-anim-role="lead">
       <a class="brand-link" href="./">
         <span class="brand-name">PHAN QUOC DAT</span>
         <span class="brand-handle">+84pastel</span>
       </a>
     </div>
-    <nav class="nav-band" aria-label="Primary">
+    <nav class="nav-band" data-anim-role="nav" aria-label="Primary">
       <ul class="nav-list">
         <li><a class="nav-link" href="./" aria-current="page">Home</a></li>
         <li><a class="nav-link" href="./audio.html">Audio</a></li>
@@ -34,8 +34,8 @@
   </header>
 
   <main id="main-content" tabindex="-1">
-    <section class="cover-hero" aria-label="Studio showcase">
-      <div class="cover-hero__media">
+    <section class="cover-hero" data-anim-section="hero" aria-label="Studio showcase">
+      <div class="cover-hero__media" data-anim-role="media">
         <img
           id="home-hero-img"
           class="cover-hero__img"
@@ -47,7 +47,7 @@
           decoding="async"
         >
         <div class="cover-hero__scrim" aria-hidden="true"></div>
-        <div class="cover-hero__caption-wrap">
+        <div class="cover-hero__caption-wrap" data-anim-role="body">
           <div class="container">
             <h1 id="home-hero-caption" class="cover-hero__caption">Video &amp; Audio Editor · Music Producer · +84pastel</h1>
           </div>
@@ -55,9 +55,9 @@
       </div>
     </section>
 
-    <section class="about-section" aria-labelledby="home-about-heading">
+    <section class="about-section" data-anim-section="about" aria-labelledby="home-about-heading">
       <div class="container about-grid">
-        <figure class="about-portrait-frame">
+        <figure class="about-portrait-frame" data-anim-role="media">
           <img
             id="home-portrait-img"
             class="about-portrait-img"
@@ -71,14 +71,14 @@
         </figure>
 
         <div class="about-copy">
-          <h2 id="home-about-heading" class="section-heading">ABOUT ME</h2>
-          <hr class="gold-rule" aria-hidden="true">
-          <div id="home-about-text" class="about-text">
+          <h2 id="home-about-heading" class="section-heading" data-anim-role="heading">ABOUT ME</h2>
+          <hr class="gold-rule" data-anim-role="heading" aria-hidden="true">
+          <div id="home-about-text" class="about-text" data-anim-role="body">
             <p>My name is Phan Quoc Dat, working under +84pastel. I'm a video and audio editor and music producer based in Ho Chi Minh City.</p>
             <p>I'm a creative at heart, drawn to music and art in all their forms, and endlessly curious about new tools, techniques, and ways of thinking. That curiosity is what pushes me to keep learning — whether it's picking up a new piece of gear, studying how sound behaves in different spaces, or exploring how audio can shape the way people experience a story, a song, or a moment.</p>
             <p>What drives me is the idea of creating music and sound that actually means something — work that lingers with people and leaves a mark on whatever industry or project it's part of.</p>
           </div>
-          <div class="about-signature">
+          <div class="about-signature" data-anim-role="body">
             <img
               id="home-signature-img"
               class="about-signature__img"
@@ -94,16 +94,16 @@
       </div>
     </section>
 
-    <section class="galleries-section" aria-labelledby="home-galleries-heading">
+    <section class="galleries-section" data-anim-section="galleries" aria-labelledby="home-galleries-heading">
       <div class="container">
         <div class="galleries-header">
-          <h2 id="home-galleries-heading" class="section-heading section-heading--centered">MY GALLERIES</h2>
-          <hr class="gold-rule gold-rule--centered" aria-hidden="true">
-          <p id="home-galleries-subtitle" class="section-intro">Selected music productions, remixes, and commercial video projects.</p>
+          <h2 id="home-galleries-heading" class="section-heading section-heading--centered" data-anim-role="heading">MY GALLERIES</h2>
+          <hr class="gold-rule gold-rule--centered" data-anim-role="heading" aria-hidden="true">
+          <p id="home-galleries-subtitle" class="section-intro" data-anim-role="sub">Selected music productions, remixes, and commercial video projects.</p>
         </div>
 
         <div id="home-galleries-grid" class="galleries-grid">
-          <a class="vertical-card" href="./audio.html">
+          <a class="vertical-card" data-anim-role="item" href="./audio.html">
             <div class="vertical-card__frame">
               <img
                 class="vertical-card__img"
@@ -118,7 +118,7 @@
             <h3 class="vertical-card__title">Audio</h3>
           </a>
 
-          <a class="vertical-card" href="./video.html">
+          <a class="vertical-card" data-anim-role="item" href="./video.html">
             <div class="vertical-card__frame">
               <img
                 class="vertical-card__img"
@@ -137,18 +137,18 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" data-anim-section="footer">
     <div class="container footer-inner">
-      <h2 class="footer-heading">CONTACT ME</h2>
-      <p id="footer-display-name" class="footer-name">Phan Quoc Dat (+84pastel)</p>
-      <div class="footer-links">
+      <h2 class="footer-heading" data-anim-role="heading">CONTACT ME</h2>
+      <p id="footer-display-name" class="footer-name" data-anim-role="body">Phan Quoc Dat (+84pastel)</p>
+      <div class="footer-links" data-anim-role="links">
         <a id="footer-phone" class="footer-link" href="tel:+84583582447">+84 583-582-447</a>
         <a id="footer-email" class="footer-link" href="mailto:84pastel@gmail.com">84pastel@gmail.com</a>
         <span id="footer-social-links">
           <a class="footer-link" href="https://linktr.ee/84pastel" target="_blank" rel="noopener noreferrer">Linktree</a>
         </span>
       </div>
-      <p class="footer-copy">+84pastel · Ho Chi Minh City</p>
+      <p class="footer-copy" data-anim-role="body">+84pastel · Ho Chi Minh City</p>
     </div>
   </footer>
 </body>

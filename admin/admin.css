@@ -626,3 +626,46 @@ textarea {
   color: var(--ink-muted);
   margin: 0;
 }
+
+/* Per-Section Animation Preset Controls */
+.anim-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.7rem;
+  margin-bottom: 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+}
+
+.anim-control__label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  margin-right: auto;
+}
+
+.anim-control__controls {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.anim-control__controls select {
+  flex: 1 1 auto;
+  min-width: 155px;
+  min-height: 32px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.82rem;
+}
+
+.anim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}

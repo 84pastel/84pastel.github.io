@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Audio — PHAN QUOC DAT (+84pastel)</title>
   <meta name="description" content="Music production, collaborative releases, remixes, and sound design by Phan Quoc Dat (+84pastel / Cloudy).">
-  <meta name="portfolio-rev" content="2026-12-15T00:00:00Z">
+  <meta name="portfolio-rev" content="2026-12-16T12:55:00Z">
   <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,17 +13,17 @@
   <link rel="stylesheet" href="./assets/css/style.css">
   <script defer src="./assets/js/site.js"></script>
 </head>
-<body data-page="audio">
+<body data-page="audio" data-anim-pace="reference" data-card-hover="soft-dim">
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="brand-band">
+  <header class="site-header" data-anim-section="header">
+    <div class="brand-band" data-anim-role="lead">
       <a class="brand-link" href="./">
         <span class="brand-name">PHAN QUOC DAT</span>
         <span class="brand-handle">+84pastel</span>
       </a>
     </div>
-    <nav class="nav-band" aria-label="Primary">
+    <nav class="nav-band" data-anim-role="nav" aria-label="Primary">
       <ul class="nav-list">
         <li><a class="nav-link" href="./">Home</a></li>
         <li><a class="nav-link" href="./audio.html" aria-current="page">Audio</a></li>
@@ -44,19 +44,19 @@
       </div>
     </div>
 
-    <section class="page-section" aria-labelledby="audio-main-title">
+    <section id="audio-page-section" class="page-section" data-anim-section="audioIndex" aria-labelledby="audio-main-title">
       <div class="container">
         <div class="page-header">
-          <h1 id="audio-main-title" class="section-heading section-heading--centered">AUDIO</h1>
-          <hr class="gold-rule gold-rule--centered" aria-hidden="true">
-          <p id="audio-main-intro" class="section-intro">Original productions, collaborative releases, remixes, and sound design as +84pastel (Cloudy).</p>
-          <p id="audio-detail-credit" class="detail-credit" hidden></p>
-          <p id="audio-detail-description" class="detail-description" hidden></p>
+          <h1 id="audio-main-title" class="section-heading section-heading--centered" data-anim-role="heading">AUDIO</h1>
+          <hr class="gold-rule gold-rule--centered" data-anim-role="heading" aria-hidden="true">
+          <p id="audio-main-intro" class="section-intro" data-anim-role="sub">Original productions, collaborative releases, remixes, and sound design as +84pastel (Cloudy).</p>
+          <p id="audio-detail-credit" class="detail-credit" data-anim-role="sub" hidden></p>
+          <p id="audio-detail-description" class="detail-description" data-anim-role="sub" hidden></p>
         </div>
 
         <div id="audio-index">
           <div id="audio-collections-grid" class="audio-collections-grid">
-            <a class="vertical-card" href="#collaborative">
+            <a class="vertical-card" data-anim-role="item" href="#collaborative">
               <div class="vertical-card__frame">
                 <img
                   class="vertical-card__img"
@@ -72,7 +72,7 @@
               <p class="vertical-card__meta">3 tracks</p>
             </a>
 
-            <a class="vertical-card" href="#remix">
+            <a class="vertical-card" data-anim-role="item" href="#remix">
               <div class="vertical-card__frame">
                 <img
                   class="vertical-card__img"
@@ -87,7 +87,7 @@
               <p class="vertical-card__meta">4 tracks</p>
             </a>
 
-            <a class="vertical-card" href="#uriel-series">
+            <a class="vertical-card" data-anim-role="item" href="#uriel-series">
               <div class="vertical-card__frame">
                 <img
                   class="vertical-card__img"
@@ -102,7 +102,7 @@
               <p class="vertical-card__meta">6 tracks</p>
             </a>
 
-            <a class="vertical-card" href="#lan-giao-diem">
+            <a class="vertical-card" data-anim-role="item" href="#lan-giao-diem">
               <div class="vertical-card__frame">
                 <img
                   class="vertical-card__img"
@@ -118,7 +118,7 @@
               <p class="vertical-card__meta">3 tracks</p>
             </a>
 
-            <a class="vertical-card" href="#unreleased">
+            <a class="vertical-card" data-anim-role="item" href="#unreleased">
               <div class="vertical-card__frame">
                 <img
                   class="vertical-card__img"
@@ -164,18 +164,18 @@
     <div id="lightbox-thumbs" class="lightbox__thumbs" aria-label="Collection tracks"></div>
   </dialog>
 
-  <footer class="site-footer">
+  <footer class="site-footer" data-anim-section="footer">
     <div class="container footer-inner">
-      <h2 class="footer-heading">CONTACT ME</h2>
-      <p id="footer-display-name" class="footer-name">Phan Quoc Dat (+84pastel)</p>
-      <div class="footer-links">
+      <h2 class="footer-heading" data-anim-role="heading">CONTACT ME</h2>
+      <p id="footer-display-name" class="footer-name" data-anim-role="body">Phan Quoc Dat (+84pastel)</p>
+      <div class="footer-links" data-anim-role="links">
         <a id="footer-phone" class="footer-link" href="tel:+84583582447">+84 583-582-447</a>
         <a id="footer-email" class="footer-link" href="mailto:84pastel@gmail.com">84pastel@gmail.com</a>
         <span id="footer-social-links">
           <a class="footer-link" href="https://linktr.ee/84pastel" target="_blank" rel="noopener noreferrer">Linktree</a>
         </span>
       </div>
-      <p class="footer-copy">+84pastel · Ho Chi Minh City</p>
+      <p class="footer-copy" data-anim-role="body">+84pastel · Ho Chi Minh City</p>
     </div>
   </footer>
 </body>

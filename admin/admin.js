@@ -18,6 +18,46 @@
     contact: '../contact.html?preview=1'
   };
 
+  const DEFAULT_ANIMATIONS = {
+    pace: 'reference',
+    cardHover: 'soft-dim',
+    sections: {
+      header: 'fade-in',
+      hero: 'fade-in',
+      about: 'editorial-split',
+      galleries: 'editorial-split',
+      audioIndex: 'fade-in',
+      audioDetail: 'fade-up',
+      video: 'editorial-split',
+      contact: 'fade-in',
+      footer: 'editorial-split'
+    }
+  };
+
+  const ANIMATION_PRESETS = [
+    { value: 'editorial-split', label: 'Editorial Split (Reference)' },
+    { value: 'fade-in', label: 'Fade In' },
+    { value: 'fade-up', label: 'Fade Up' },
+    { value: 'fade-down', label: 'Fade Down' },
+    { value: 'fade-left', label: 'Fade Left' },
+    { value: 'fade-right', label: 'Fade Right' },
+    { value: 'zoom-out', label: 'Zoom Out (Soft Settle)' },
+    { value: 'stagger-up', label: 'Stagger Cascade' },
+    { value: 'none', label: 'None (Static)' }
+  ];
+
+  const PACE_OPTIONS = [
+    { value: 'reference', label: 'Reference Slow (1.2s)' },
+    { value: 'balanced', label: 'Balanced (0.75s)' },
+    { value: 'snappy', label: 'Snappy (0.45s)' }
+  ];
+
+  const HOVER_OPTIONS = [
+    { value: 'soft-dim', label: 'Reference Soft Dim' },
+    { value: 'editorial-lift', label: 'Editorial Lift & Zoom' },
+    { value: 'minimal', label: 'Minimal' }
+  ];
+
   const adminMain = document.getElementById('admin-main');
   const authGate = document.getElementById('auth-gate');
   const authForm = document.getElementById('auth-form');
@@ -37,6 +77,7 @@
   const workbench = document.getElementById('studio-workbench');
   const previewStage = document.getElementById('preview-stage');
   const previewFrame = document.getElementById('preview-frame');
+  const previewReplayBtn = document.getElementById('preview-replay-btn');
   const previewRefreshBtn = document.getElementById('preview-refresh-btn');
 
   const panels = {
@@ -57,6 +98,7 @@
   let previewHash = '';
   let syncTimer = null;
   let localPreviewUrls = {};
+  let pendingReplaySection = '';
 
   /* ------------------------------------------------------------------------
      Safe UTF-8 <-> Base64 helpers, URL resolution, & DOM utilities
@@ -178,6 +220,32 @@
     return true;
   }
 
+  function ensureAnimations() {
+    if (!portfolio) {
+      return {
+        pace: DEFAULT_ANIMATIONS.pace,
+        cardHover: DEFAULT_ANIMATIONS.cardHover,
+        sections: { ...DEFAULT_ANIMATIONS.sections }
+      };
+    }
+    if (!portfolio.animations || typeof portfolio.animations !== 'object') {
+      portfolio.animations = {};
+    }
+    const cur = portfolio.animations;
+    const validPresetSet = new Set(ANIMATION_PRESETS.map((o) => o.value));
+    const validPaceSet = new Set(PACE_OPTIONS.map((o) => o.value));
+    const validHoverSet = new Set(HOVER_OPTIONS.map((o) => o.value));
+    if (!validPaceSet.has(cur.pace)) cur.pace = DEFAULT_ANIMATIONS.pace;
+    if (!validHoverSet.has(cur.cardHover)) cur.cardHover = DEFAULT_ANIMATIONS.cardHover;
+    if (!cur.sections || typeof cur.sections !== 'object') cur.sections = {};
+    for (const [k, def] of Object.entries(DEFAULT_ANIMATIONS.sections)) {
+      if (!validPresetSet.has(cur.sections[k])) {
+        cur.sections[k] = def;
+      }
+    }
+    return cur;
+  }
+
   /* ------------------------------------------------------------------------
      Live Preview Synchronization
      ------------------------------------------------------------------------ */
@@ -245,6 +313,62 @@
     if (previewFrame) {
       previewFrame.src = `${PAGE_URLS[page]}${normalizedHash}`;
     }
+  }
+
+  function replayPreview(sectionKey = 'all') {
+    if (!portfolio) return;
+    if (workbench?.dataset.layout === 'editor') {
+      setLayoutMode('split');
+    }
+
+    let targetPage = activePreviewPage;
+    let targetHash = previewHash;
+
+    if (sectionKey === 'hero' || sectionKey === 'about' || sectionKey === 'galleries') {
+      targetPage = 'home';
+      targetHash = '';
+    } else if (sectionKey === 'audioIndex') {
+      targetPage = 'audio';
+      targetHash = '';
+    } else if (sectionKey === 'audioDetail') {
+      targetPage = 'audio';
+      if (activePreviewPage !== 'audio' || !previewHash) {
+        const firstId = portfolio?.audio?.collections?.[0]?.id || 'collaborative';
+        targetHash = `#${encodeURIComponent(firstId)}`;
+      }
+    } else if (sectionKey === 'video') {
+      targetPage = 'video';
+      targetHash = '';
+    } else if (sectionKey === 'contact') {
+      targetPage = 'contact';
+      targetHash = '';
+    } else if (sectionKey === 'footer') {
+      targetPage = activePreviewPage === 'contact' ? 'home' : activePreviewPage;
+      targetHash = targetPage === 'audio' ? previewHash : '';
+    }
+
+    if (activePreviewPage !== targetPage) {
+      pendingReplaySection = sectionKey;
+      navigatePreview(targetPage, targetHash);
+      return;
+    }
+
+    if (targetPage === 'audio' && previewHash !== targetHash) {
+      navigatePreview('audio', targetHash);
+      setTimeout(() => {
+        previewFrame?.contentWindow?.postMessage({
+          type: '84pastel-preview-replay',
+          section: sectionKey
+        }, window.location.origin);
+      }, 60);
+      return;
+    }
+
+    pushPreview();
+    previewFrame?.contentWindow?.postMessage({
+      type: '84pastel-preview-replay',
+      section: sectionKey
+    }, window.location.origin);
   }
 
   function setLayoutMode(mode) {
@@ -317,6 +441,7 @@
     const contentRes = await ghApi(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}?ref=main`);
     fileSha = contentRes.sha;
     portfolio = JSON.parse(base64ToUtf8(contentRes.content));
+    ensureAnimations();
 
     sessionStorage.setItem(STORAGE_KEY, activeToken);
     if (persist) {
@@ -352,6 +477,7 @@
     activeToken = '';
     fileSha = '';
     portfolio = null;
+    pendingReplaySection = '';
     clearTimeout(syncTimer);
     revokePreviewUrls();
     sessionStorage.removeItem(STORAGE_KEY);
@@ -577,6 +703,40 @@
     ]);
   }
 
+  function animationPresetField(labelText, sectionKey) {
+    const id = `anim-${sectionKey}-${Math.random().toString(36).slice(2, 7)}`;
+    const anim = ensureAnimations();
+    const selectEl = el('select', {
+      id,
+      'data-anim-select': sectionKey
+    }, ANIMATION_PRESETS.map((opt) => el('option', { value: opt.value, textContent: opt.label })));
+    selectEl.value = anim.sections[sectionKey] || DEFAULT_ANIMATIONS.sections[sectionKey] || 'fade-in';
+
+    selectEl.addEventListener('change', () => {
+      const cfg = ensureAnimations();
+      cfg.sections[sectionKey] = selectEl.value;
+      document.querySelectorAll(`[data-anim-select="${sectionKey}"]`).forEach((node) => {
+        if (node !== selectEl) node.value = selectEl.value;
+      });
+      markDirtyAndSync(true);
+      replayPreview(sectionKey);
+    });
+
+    const replayBtn = el('button', {
+      type: 'button',
+      className: 'btn btn--sm',
+      textContent: 'Replay'
+    });
+    replayBtn.addEventListener('click', () => {
+      replayPreview(sectionKey);
+    });
+
+    return el('div', { className: 'anim-control' }, [
+      el('label', { className: 'anim-control__label', for: id, textContent: labelText }),
+      el('div', { className: 'anim-control__controls' }, [selectEl, replayBtn])
+    ]);
+  }
+
   /* ------------------------------------------------------------------------
      Tab Renderers
      ------------------------------------------------------------------------ */
@@ -584,6 +744,7 @@
     const host = panels.home;
     host.replaceChildren();
     const h = portfolio.home;
+    const anim = ensureAnimations();
 
     host.appendChild(el('div', { className: 'panel-card' }, [
       el('div', { className: 'panel-card__head' }, [
@@ -595,7 +756,9 @@
       ]),
       textField('Cover Hero Caption', h.heroCaption, (v) => { h.heroCaption = v; }),
       mediaField('Cover Hero Image', h.heroImage, 'image/*', 'image', (v) => { h.heroImage = v; }),
-      textField('Cover Hero Alt Text', h.heroAlt, (v) => { h.heroAlt = v; })
+      textField('Cover Hero Alt Text', h.heroAlt, (v) => { h.heroAlt = v; }),
+      animationPresetField('Header Animation', 'header'),
+      animationPresetField('Cover Hero Animation', 'hero')
     ]));
 
     const parasWrap = el('div', { className: 'nested-list' });
@@ -645,6 +808,7 @@
         sigCheck,
         el('label', { for: sigId, textContent: 'Show handwritten "Dat" signature below bio' })
       ]),
+      animationPresetField('About Section Animation', 'about'),
       parasWrap
     ]));
 
@@ -665,7 +829,62 @@
         textField('Section Heading', h.galleriesHeading, (v) => { h.galleriesHeading = v; }),
         textField('Subtitle', h.galleriesSubtitle, (v) => { h.galleriesSubtitle = v; })
       ]),
+      animationPresetField('Galleries Section Animation', 'galleries'),
       galWrap
+    ]));
+
+    const paceId = 'anim-pace-select';
+    const paceSel = el('select', { id: paceId }, PACE_OPTIONS.map((opt) => (
+      el('option', { value: opt.value, textContent: opt.label })
+    )));
+    paceSel.value = anim.pace;
+    paceSel.addEventListener('change', () => {
+      ensureAnimations().pace = paceSel.value;
+      markDirtyAndSync(true);
+      replayPreview('all');
+    });
+
+    const hoverId = 'anim-hover-select';
+    const hoverSel = el('select', { id: hoverId }, HOVER_OPTIONS.map((opt) => (
+      el('option', { value: opt.value, textContent: opt.label })
+    )));
+    hoverSel.value = anim.cardHover;
+    hoverSel.addEventListener('change', () => {
+      ensureAnimations().cardHover = hoverSel.value;
+      markDirtyAndSync(true);
+    });
+
+    const replayPageBtn = el('button', { type: 'button', className: 'btn btn--sm', textContent: 'Replay Page' });
+    replayPageBtn.addEventListener('click', () => replayPreview('all'));
+
+    const resetAnimBtn = el('button', { type: 'button', className: 'btn btn--sm', textContent: 'Reset to Reference Defaults' });
+    resetAnimBtn.addEventListener('click', () => {
+      portfolio.animations = {
+        pace: DEFAULT_ANIMATIONS.pace,
+        cardHover: DEFAULT_ANIMATIONS.cardHover,
+        sections: { ...DEFAULT_ANIMATIONS.sections }
+      };
+      renderAllPanels();
+      markDirtyAndSync(true);
+      replayPreview('all');
+    });
+
+    host.appendChild(el('div', { className: 'panel-card' }, [
+      el('div', { className: 'panel-card__head' }, [
+        el('h2', { className: 'panel-card__title', textContent: 'Motion & Hover Style' })
+      ]),
+      el('div', { className: 'field-grid field-grid--2' }, [
+        el('div', { className: 'field' }, [
+          el('label', { for: paceId, textContent: 'Motion Pace' }),
+          paceSel
+        ]),
+        el('div', { className: 'field' }, [
+          el('label', { for: hoverId, textContent: 'Card Hover Style' }),
+          hoverSel
+        ])
+      ]),
+      animationPresetField('Footer (Contact Me) Animation', 'footer'),
+      el('div', { className: 'anim-actions' }, [replayPageBtn, resetAnimBtn])
     ]));
   }
 
@@ -697,7 +916,9 @@
       el('div', { className: 'field-grid field-grid--2' }, [
         textField('Page Heading', a.heading, (v) => { a.heading = v; }),
         textField('Intro Copy', a.intro, (v) => { a.intro = v; })
-      ])
+      ]),
+      animationPresetField('Audio Collections Grid Animation', 'audioIndex'),
+      animationPresetField('Audio Track Gallery Animation', 'audioDetail')
     ]));
 
     a.collections.forEach((col, cIdx) => {
@@ -840,7 +1061,8 @@
       el('div', { className: 'field-grid field-grid--2' }, [
         textField('Page Heading', v.heading, (val) => { v.heading = val; }),
         textField('Intro Copy', v.intro, (val) => { v.intro = val; })
-      ])
+      ]),
+      animationPresetField('Video / TVC Section Animation', 'video')
     ]));
 
     v.sections.forEach((sec, sIdx) => {
@@ -982,6 +1204,8 @@
         textField('Phone', c.phone, (v) => { c.phone = v; })
       ]),
       mediaField('Contact Backdrop Image', c.backdropImage, 'image/*', 'image', (v) => { c.backdropImage = v; }),
+      animationPresetField('Contact Card Animation', 'contact'),
+      animationPresetField('Footer (Contact Me) Animation', 'footer'),
       linksWrap
     ]));
   }
@@ -1025,6 +1249,12 @@
     });
   });
 
+  if (previewReplayBtn) {
+    previewReplayBtn.addEventListener('click', () => {
+      replayPreview('all');
+    });
+  }
+
   if (previewRefreshBtn) {
     previewRefreshBtn.addEventListener('click', () => {
       navigatePreview(activePreviewPage, previewHash, true);
@@ -1044,6 +1274,16 @@
         updatePreviewButtons(msg.page);
       }
       pushPreview();
+      if (pendingReplaySection) {
+        const secToReplay = pendingReplaySection;
+        pendingReplaySection = '';
+        setTimeout(() => {
+          previewFrame?.contentWindow?.postMessage({
+            type: '84pastel-preview-replay',
+            section: secToReplay
+          }, window.location.origin);
+        }, 80);
+      }
     } else if (msg.type === '84pastel-preview-nav') {
       if (msg.page && PAGE_URLS[msg.page]) {
         activePreviewPage = msg.page;
@@ -1077,6 +1317,8 @@
       const res = await ghApi(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}?ref=main`);
       fileSha = res.sha;
       portfolio = JSON.parse(base64ToUtf8(res.content));
+      pendingReplaySection = '';
+      ensureAnimations();
       currentRevEl.textContent = portfolio.revision || '—';
       setDirty(false);
       renderAllPanels();
@@ -1107,6 +1349,8 @@
         throw new Error('JSON is missing required sections (home, audio, video, contact).');
       }
       portfolio = parsed;
+      pendingReplaySection = '';
+      ensureAnimations();
       renderAllPanels();
       markDirtyAndSync(true);
       showStatus('ok', 'Imported backup JSON into editor & preview. Review your sections and click "Publish to Live Site" to save.');
