@@ -1,11 +1,14 @@
 {
-  "revision": "2026-12-16T13:45:00Z",
+  "revision": "2026-12-17T04:30:00Z",
   "site": {
     "brandName": "PHAN QUOC DAT",
     "handle": "+84pastel",
     "role": "Video / Audio Editor & Music Producer",
     "repoOwner": "84pastel",
     "repoName": "84pastel.github.io"
+  },
+  "theme": {
+    "preset": "ivory-gold"
   },
   "animations": {
     "pace": "reference",
@@ -16,10 +19,12 @@
       "hero": "fade-in",
       "about": "editorial-split",
       "galleries": "editorial-split",
-      "audioIndex": "fade-in",
-      "audioDetail": "fade-up",
+      "audioHeader": "editorial-split",
+      "audioIndex": "stagger-up",
+      "audioDetail": "stagger-up",
+      "videoHeader": "editorial-split",
       "video": "editorial-split",
-      "contact": "fade-in",
+      "contact": "editorial-split",
       "footer": "editorial-split"
     }
   },

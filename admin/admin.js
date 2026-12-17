@@ -27,13 +27,96 @@
       hero: 'fade-in',
       about: 'editorial-split',
       galleries: 'editorial-split',
-      audioIndex: 'fade-in',
-      audioDetail: 'fade-up',
+      audioHeader: 'editorial-split',
+      audioIndex: 'stagger-up',
+      audioDetail: 'stagger-up',
+      videoHeader: 'editorial-split',
       video: 'editorial-split',
-      contact: 'fade-in',
+      contact: 'editorial-split',
       footer: 'editorial-split'
     }
   };
+
+  const THEME_PRESETS = [
+    {
+      id: 'ivory-gold',
+      name: 'Warm Ivory & Gold',
+      badge: 'Default',
+      mode: 'Light',
+      desc: 'Airy warm white canvas with espresso ink and burnished gold accents.',
+      swatches: [
+        { label: 'Canvas', hex: '#FAF7F2' },
+        { label: 'Header / Surface', hex: '#F2EBE0' },
+        { label: 'Accent Gold', hex: '#B88109' },
+        { label: 'Ink', hex: '#1F1712' }
+      ]
+    },
+    {
+      id: 'butter-linen',
+      name: 'Butter Yellow & Linen',
+      badge: 'Light',
+      mode: 'Light',
+      desc: 'Soft pastel buttercream highlights with crisp dark umber type.',
+      swatches: [
+        { label: 'Canvas', hex: '#FFFDF2' },
+        { label: 'Header / Surface', hex: '#FBF2CC' },
+        { label: 'Accent Butter', hex: '#BC8B00' },
+        { label: 'Ink', hex: '#232018' }
+      ]
+    },
+    {
+      id: 'sunlit-ochre',
+      name: 'Sunlit Ochre & Parchment',
+      badge: 'Light',
+      mode: 'Light',
+      desc: 'Earthy golden ochre and warm parchment inspired by analog studio tape.',
+      swatches: [
+        { label: 'Canvas', hex: '#FCF6E4' },
+        { label: 'Header / Surface', hex: '#F5E6BE' },
+        { label: 'Accent Ochre', hex: '#B38400' },
+        { label: 'Ink', hex: '#261B0D' }
+      ]
+    },
+    {
+      id: 'amber-editorial',
+      name: 'Studio Amber & Cream',
+      badge: 'Editorial',
+      mode: 'Light',
+      desc: 'Signature saffron-amber header band over calm warm cream cards.',
+      swatches: [
+        { label: 'Canvas', hex: '#FDF9F1' },
+        { label: 'Header Band', hex: '#F0A52B' },
+        { label: 'Accent Saffron', hex: '#BA7000' },
+        { label: 'Ink', hex: '#1B140C' }
+      ]
+    },
+    {
+      id: 'citron-olive',
+      name: 'Pale Citron & Studio Olive',
+      badge: 'Light',
+      mode: 'Light',
+      desc: 'Fresh sunlit citron canvas anchored by deep olive-charcoal typography.',
+      swatches: [
+        { label: 'Canvas', hex: '#F9FAE9' },
+        { label: 'Header / Surface', hex: '#EFF2CE' },
+        { label: 'Accent Citron', hex: '#A88B00' },
+        { label: 'Ink', hex: '#1E2414' }
+      ]
+    },
+    {
+      id: 'obsidian-amber',
+      name: 'Midnight Studio & Amber',
+      badge: 'Dark',
+      mode: 'Dark',
+      desc: 'Warm espresso dark cinema stage illuminated by luminous amber gold.',
+      swatches: [
+        { label: 'Canvas', hex: '#15120E' },
+        { label: 'Header / Surface', hex: '#1E1913' },
+        { label: 'Accent Amber', hex: '#F4BE38' },
+        { label: 'Ink', hex: '#FAF4E6' }
+      ]
+    }
+  ];
 
   const ANIMATION_PRESETS = [
     { value: 'editorial-split', label: 'Editorial Split (Reference)' },
@@ -85,7 +168,8 @@
     home: document.getElementById('panel-home'),
     audio: document.getElementById('panel-audio'),
     video: document.getElementById('panel-video'),
-    contact: document.getElementById('panel-contact')
+    contact: document.getElementById('panel-contact'),
+    theme: document.getElementById('panel-theme')
   };
   const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
   const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
@@ -249,6 +333,20 @@
     return cur;
   }
 
+  function ensureTheme() {
+    if (!portfolio) {
+      return { preset: 'ivory-gold' };
+    }
+    if (!portfolio.theme || typeof portfolio.theme !== 'object') {
+      portfolio.theme = {};
+    }
+    const valid = new Set(THEME_PRESETS.map((p) => p.id));
+    if (!valid.has(portfolio.theme.preset)) {
+      portfolio.theme.preset = 'ivory-gold';
+    }
+    return portfolio.theme;
+  }
+
   /* ------------------------------------------------------------------------
      Live Preview Synchronization
      ------------------------------------------------------------------------ */
@@ -330,7 +428,7 @@
     if (sectionKey === 'hero' || sectionKey === 'about' || sectionKey === 'galleries') {
       targetPage = 'home';
       targetHash = '';
-    } else if (sectionKey === 'audioIndex') {
+    } else if (sectionKey === 'audioIndex' || sectionKey === 'audioHeader') {
       targetPage = 'audio';
       targetHash = '';
     } else if (sectionKey === 'audioDetail') {
@@ -339,7 +437,7 @@
         const firstId = portfolio?.audio?.collections?.[0]?.id || 'collaborative';
         targetHash = `#${encodeURIComponent(firstId)}`;
       }
-    } else if (sectionKey === 'video') {
+    } else if (sectionKey === 'video' || sectionKey === 'videoHeader') {
       targetPage = 'video';
       targetHash = '';
     } else if (sectionKey === 'contact') {
@@ -444,6 +542,7 @@
     const contentRes = await ghApi(`/repos/${OWNER}/${REPO}/contents/${DATA_PATH}?ref=main`);
     fileSha = contentRes.sha;
     portfolio = JSON.parse(base64ToUtf8(contentRes.content));
+    ensureTheme();
     ensureAnimations();
 
     sessionStorage.setItem(STORAGE_KEY, activeToken);
@@ -1132,8 +1231,10 @@
         textField('Page Heading', a.heading, (v) => { a.heading = v; }),
         textField('Intro Copy', a.intro, (v) => { a.intro = v; })
       ]),
+      animationPresetField('Audio Page Header Animation', 'audioHeader'),
       animationPresetField('Audio Collections Grid Animation', 'audioIndex'),
-      animationPresetField('Audio Track Gallery Animation', 'audioDetail')
+      animationPresetField('Audio Track Gallery Animation', 'audioDetail'),
+      animationPresetField('Footer (Contact Me) Animation', 'footer')
     ]));
 
     a.collections.forEach((col, cIdx) => {
@@ -1278,7 +1379,9 @@
         textField('Page Heading', v.heading, (val) => { v.heading = val; }),
         textField('Intro Copy', v.intro, (val) => { v.intro = val; })
       ]),
-      animationPresetField('Video / TVC Section Animation', 'video')
+      animationPresetField('Video Page Header Animation', 'videoHeader'),
+      animationPresetField('Video Category & Tiles Animation', 'video'),
+      animationPresetField('Footer (Contact Me) Animation', 'footer')
     ]));
 
     v.sections.forEach((sec, sIdx) => {
@@ -1427,11 +1530,86 @@
     ]));
   }
 
+  function renderThemePanel() {
+    const host = panels.theme;
+    if (!host) return;
+    host.replaceChildren();
+    const theme = ensureTheme();
+    const activePreset = THEME_PRESETS.find((p) => p.id === theme.preset) || THEME_PRESETS[0];
+
+    const resetBtn = el('button', {
+      type: 'button',
+      className: 'btn btn--sm',
+      textContent: 'Reset to Default (Warm Ivory & Gold)'
+    });
+    resetBtn.addEventListener('click', () => {
+      ensureTheme().preset = 'ivory-gold';
+      renderThemePanel();
+      markDirtyAndSync(true);
+    });
+
+    const cards = THEME_PRESETS.map((preset) => {
+      const isActive = preset.id === activePreset.id;
+      const card = el('button', {
+        type: 'button',
+        className: 'theme-preset-card',
+        'data-theme-id': preset.id,
+        'aria-pressed': isActive ? 'true' : 'false'
+      }, [
+        el('div', { className: 'theme-preset-head' }, [
+          el('span', { className: 'theme-preset-name', textContent: preset.name }),
+          el('span', { className: 'theme-preset-badge', textContent: isActive ? 'Active' : preset.badge })
+        ]),
+        el('div', { className: 'theme-swatches', 'aria-hidden': 'true' }, preset.swatches.map((sw) => {
+          const chip = el('span', { className: 'theme-swatch', title: `${sw.label}: ${sw.hex}` });
+          chip.style.backgroundColor = sw.hex;
+          return chip;
+        })),
+        el('p', { className: 'theme-preset-desc', textContent: preset.desc })
+      ]);
+
+      card.addEventListener('click', () => {
+        if (ensureTheme().preset === preset.id) return;
+        ensureTheme().preset = preset.id;
+        renderThemePanel();
+        markDirtyAndSync(true);
+      });
+
+      return card;
+    });
+
+    const hexBreakdown = el('div', { className: 'theme-hex-list', 'aria-label': 'Active palette hex values' },
+      activePreset.swatches.map((sw) => {
+        const dot = el('span', { className: 'theme-hex-dot', 'aria-hidden': 'true' });
+        dot.style.backgroundColor = sw.hex;
+        return el('span', { className: 'theme-hex-chip' }, [
+          dot,
+          el('strong', { textContent: `${sw.label}:` }),
+          el('span', { textContent: sw.hex })
+        ]);
+      })
+    );
+
+    host.appendChild(el('div', { className: 'panel-card' }, [
+      el('div', { className: 'panel-card__head' }, [
+        el('h2', { className: 'panel-card__title', textContent: 'Yellow Color Presets' }),
+        resetBtn
+      ]),
+      el('p', {
+        className: 'hint-text',
+        textContent: 'Select a researched WCAG-verified palette for your portfolio. Changes preview live across all 4 pages before publishing.'
+      }),
+      el('div', { className: 'theme-preset-grid', role: 'group', 'aria-label': 'Color theme presets' }, cards),
+      hexBreakdown
+    ]));
+  }
+
   function renderAllPanels() {
     renderHomePanel();
     renderAudioPanel();
     renderVideoPanel();
     renderContactPanel();
+    renderThemePanel();
   }
 
   /* ------------------------------------------------------------------------
@@ -1535,6 +1713,7 @@
       fileSha = res.sha;
       portfolio = JSON.parse(base64ToUtf8(res.content));
       pendingReplaySection = '';
+      ensureTheme();
       ensureAnimations();
       currentRevEl.textContent = portfolio.revision || '—';
       setDirty(false);
@@ -1567,6 +1746,7 @@
       }
       portfolio = parsed;
       pendingReplaySection = '';
+      ensureTheme();
       ensureAnimations();
       renderAllPanels();
       markDirtyAndSync(true);

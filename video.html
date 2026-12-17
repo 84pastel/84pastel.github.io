@@ -5,18 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Video — PHAN QUOC DAT (+84pastel)</title>
   <meta name="description" content="Commercial TVC video and audio post-production portfolio of Phan Quoc Dat (+84pastel): Ponnie Vietnam, Vietnam Airlines, Con Bo Cuoi, and Pharmacity.">
-  <meta name="portfolio-rev" content="2026-12-16T13:45:00Z">
+  <meta name="portfolio-rev" content="2026-12-17T04:30:00Z">
   <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Lora:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/css/style.css">
+  <script>
+    (() => {
+      try {
+        const t = localStorage.getItem('84pastel_theme_preset');
+        if (t && /^[a-z0-9-]+$/.test(t)) document.documentElement.dataset.theme = t;
+      } catch {}
+      if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-anim-ready');
+      }
+    })();
+  </script>
   <script defer src="./assets/js/site.js"></script>
 </head>
 <body data-page="video" data-anim-pace="reference" data-card-hover="soft-dim" data-anim-reverse="true">
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
-  <header class="site-header" data-anim-section="header">
+  <header class="site-header" data-anim-section="header" data-anim-preset="fade-in" data-anim-state="intro">
     <div class="brand-band" data-anim-role="lead">
       <a class="brand-link" href="./">
         <span class="brand-name">PHAN QUOC DAT</span>
@@ -25,18 +36,26 @@
     </div>
     <nav class="nav-band" data-anim-role="nav" aria-label="Primary">
       <ul class="nav-list">
-        <li><a class="nav-link" href="./">Home</a></li>
-        <li><a class="nav-link" href="./audio.html">Audio</a></li>
-        <li><a class="nav-link" href="./video.html" aria-current="page">Video</a></li>
-        <li><a class="nav-link" href="./contact.html">Contact</a></li>
+        <li class="nav-item nav-item--home">
+          <a class="nav-link nav-link--home" href="./" aria-label="Home" title="Home">
+            <svg class="nav-home-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path class="nav-home-icon__fill" d="M4.5 10.6 12 4.4l7.5 6.2V19a1.5 1.5 0 0 1-1.5 1.5h-4.25v-5.25a1.75 1.75 0 0 0-3.5 0v5.25H6A1.5 1.5 0 0 1 4.5 19v-8.4Z"/>
+              <path d="M3 11.2 12 3.8l9 7.4"/>
+              <path d="M5 9.8V19a1.5 1.5 0 0 0 1.5 1.5h3.75v-5.25a1.75 1.75 0 0 1 3.5 0v5.25h3.75A1.5 1.5 0 0 0 19 19V9.8"/>
+            </svg>
+          </a>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="./audio.html">Audio</a></li>
+        <li class="nav-item"><a class="nav-link" href="./video.html" aria-current="page">Video</a></li>
+        <li class="nav-item"><a class="nav-link" href="./contact.html">Contact</a></li>
       </ul>
     </nav>
   </header>
 
   <main id="main-content" tabindex="-1">
-    <section class="page-section" data-anim-section="video" aria-labelledby="video-main-title">
+    <section class="page-section" aria-labelledby="video-main-title">
       <div class="container">
-        <div class="page-header">
+        <div id="video-header-section" class="page-header" data-anim-section="videoHeader" data-anim-preset="editorial-split" data-anim-state="intro">
           <h1 id="video-main-title" class="section-heading section-heading--centered" data-anim-role="heading">VIDEO</h1>
           <hr class="gold-rule gold-rule--centered" data-anim-role="heading" aria-hidden="true">
           <p id="video-main-intro" class="section-intro" data-anim-role="sub">Commercial TVC projects featuring recording, mixing, sound design, and audio arrangement.</p>
@@ -44,94 +63,104 @@
 
         <div id="video-sections-wrap">
           <section class="video-category-group" aria-labelledby="video-sec-tvc">
-            <h2 id="video-sec-tvc" class="video-category-title" data-anim-role="heading">TVC / COMMERCIAL</h2>
+            <div class="video-category-header" data-anim-section="video" data-anim-preset="editorial-split" data-anim-state="intro">
+              <h2 id="video-sec-tvc" class="video-category-title" data-anim-role="heading">TVC / COMMERCIAL</h2>
+            </div>
             <div class="media-gallery-grid media-gallery-grid--video">
-              <button type="button" class="media-tile" data-anim-role="item" data-video-index="0">
-                <div class="media-tile__thumb-wrap media-tile__thumb-wrap--video">
-                  <img
-                    class="media-tile__img"
-                    src="./assets/img/tvc-ponnie-vietnam.webp"
-                    alt="Ponnie Vietnam TVC commercial still"
-                    width="960"
-                    height="540"
-                    fetchpriority="high"
-                    decoding="async"
-                  >
-                  <span class="media-tile__play" aria-hidden="true">
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 5 19 12 7 19 7 5"/></svg>
-                  </span>
-                  <span class="media-tile__duration">0:30</span>
-                </div>
-                <div class="media-tile__body">
-                  <h3 class="media-tile__title">Ponnie Vietnam</h3>
-                  <p class="media-tile__sub">Recording Technician, Mixing Technician, Audio Arranger</p>
-                </div>
-              </button>
+              <div class="anim-slot" data-anim-section="video" data-anim-preset="editorial-split" data-anim-state="intro">
+                <button type="button" class="media-tile" data-anim-role="item" data-video-index="0">
+                  <div class="media-tile__thumb-wrap media-tile__thumb-wrap--video">
+                    <img
+                      class="media-tile__img"
+                      src="./assets/img/tvc-ponnie-vietnam.webp"
+                      alt="Ponnie Vietnam TVC commercial still"
+                      width="960"
+                      height="540"
+                      fetchpriority="high"
+                      decoding="async"
+                    >
+                    <span class="media-tile__play" aria-hidden="true">
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 5 19 12 7 19 7 5"/></svg>
+                    </span>
+                    <span class="media-tile__duration">0:30</span>
+                  </div>
+                  <div class="media-tile__body">
+                    <h3 class="media-tile__title">Ponnie Vietnam</h3>
+                    <p class="media-tile__sub">Recording Technician, Mixing Technician, Audio Arranger</p>
+                  </div>
+                </button>
+              </div>
 
-              <button type="button" class="media-tile" data-anim-role="item" data-video-index="1">
-                <div class="media-tile__thumb-wrap media-tile__thumb-wrap--video">
-                  <img
-                    class="media-tile__img"
-                    src="./assets/img/tvc-vietnam-airlines.webp"
-                    alt="Vietnam Airlines TVC commercial still"
-                    width="960"
-                    height="540"
-                    decoding="async"
-                  >
-                  <span class="media-tile__play" aria-hidden="true">
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 5 19 12 7 19 7 5"/></svg>
-                  </span>
-                  <span class="media-tile__duration">0:30</span>
-                </div>
-                <div class="media-tile__body">
-                  <h3 class="media-tile__title">Vietnam Airlines</h3>
-                  <p class="media-tile__sub">Recording Technician, Mixing Technician, Audio Arranger</p>
-                </div>
-              </button>
+              <div class="anim-slot" data-anim-section="video" data-anim-preset="editorial-split" data-anim-state="intro">
+                <button type="button" class="media-tile" data-anim-role="item" data-video-index="1">
+                  <div class="media-tile__thumb-wrap media-tile__thumb-wrap--video">
+                    <img
+                      class="media-tile__img"
+                      src="./assets/img/tvc-vietnam-airlines.webp"
+                      alt="Vietnam Airlines TVC commercial still"
+                      width="960"
+                      height="540"
+                      decoding="async"
+                    >
+                    <span class="media-tile__play" aria-hidden="true">
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 5 19 12 7 19 7 5"/></svg>
+                    </span>
+                    <span class="media-tile__duration">0:30</span>
+                  </div>
+                  <div class="media-tile__body">
+                    <h3 class="media-tile__title">Vietnam Airlines</h3>
+                    <p class="media-tile__sub">Recording Technician, Mixing Technician, Audio Arranger</p>
+                  </div>
+                </button>
+              </div>
 
-              <button type="button" class="media-tile" data-anim-role="item" data-video-index="2">
-                <div class="media-tile__thumb-wrap media-tile__thumb-wrap--video">
-                  <img
-                    class="media-tile__img"
-                    src="./assets/img/tvc-con-bo-cuoi.webp"
-                    alt="Con Bo Cuoi TVC commercial still"
-                    width="960"
-                    height="540"
-                    loading="lazy"
-                    decoding="async"
-                  >
-                  <span class="media-tile__play" aria-hidden="true">
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 5 19 12 7 19 7 5"/></svg>
-                  </span>
-                  <span class="media-tile__duration">0:40</span>
-                </div>
-                <div class="media-tile__body">
-                  <h3 class="media-tile__title">Con Bo Cuoi</h3>
-                  <p class="media-tile__sub">Recording Technician, Mixing Technician, Audio Arranger</p>
-                </div>
-              </button>
+              <div class="anim-slot" data-anim-section="video" data-anim-preset="editorial-split" data-anim-state="intro">
+                <button type="button" class="media-tile" data-anim-role="item" data-video-index="2">
+                  <div class="media-tile__thumb-wrap media-tile__thumb-wrap--video">
+                    <img
+                      class="media-tile__img"
+                      src="./assets/img/tvc-con-bo-cuoi.webp"
+                      alt="Con Bo Cuoi TVC commercial still"
+                      width="960"
+                      height="540"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                    <span class="media-tile__play" aria-hidden="true">
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 5 19 12 7 19 7 5"/></svg>
+                    </span>
+                    <span class="media-tile__duration">0:40</span>
+                  </div>
+                  <div class="media-tile__body">
+                    <h3 class="media-tile__title">Con Bo Cuoi</h3>
+                    <p class="media-tile__sub">Recording Technician, Mixing Technician, Audio Arranger</p>
+                  </div>
+                </button>
+              </div>
 
-              <button type="button" class="media-tile" data-anim-role="item" data-video-index="3">
-                <div class="media-tile__thumb-wrap media-tile__thumb-wrap--video">
-                  <img
-                    class="media-tile__img"
-                    src="./assets/img/tvc-pharmacity.webp"
-                    alt="Pharmacity TVC commercial still"
-                    width="960"
-                    height="540"
-                    loading="lazy"
-                    decoding="async"
-                  >
-                  <span class="media-tile__play" aria-hidden="true">
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 5 19 12 7 19 7 5"/></svg>
-                  </span>
-                  <span class="media-tile__duration">3:42</span>
-                </div>
-                <div class="media-tile__body">
-                  <h3 class="media-tile__title">Pharmacity</h3>
-                  <p class="media-tile__sub">Recording Technician, Mixing Technician, Audio Arranger</p>
-                </div>
-              </button>
+              <div class="anim-slot" data-anim-section="video" data-anim-preset="editorial-split" data-anim-state="intro">
+                <button type="button" class="media-tile" data-anim-role="item" data-video-index="3">
+                  <div class="media-tile__thumb-wrap media-tile__thumb-wrap--video">
+                    <img
+                      class="media-tile__img"
+                      src="./assets/img/tvc-pharmacity.webp"
+                      alt="Pharmacity TVC commercial still"
+                      width="960"
+                      height="540"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                    <span class="media-tile__play" aria-hidden="true">
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 5 19 12 7 19 7 5"/></svg>
+                    </span>
+                    <span class="media-tile__duration">3:42</span>
+                  </div>
+                  <div class="media-tile__body">
+                    <h3 class="media-tile__title">Pharmacity</h3>
+                    <p class="media-tile__sub">Recording Technician, Mixing Technician, Audio Arranger</p>
+                  </div>
+                </button>
+              </div>
             </div>
           </section>
         </div>
@@ -160,7 +189,7 @@
     <div id="lightbox-thumbs" class="lightbox__thumbs" aria-label="Commercial videos"></div>
   </dialog>
 
-  <footer class="site-footer" data-anim-section="footer">
+  <footer class="site-footer" data-anim-section="footer" data-anim-preset="editorial-split" data-anim-state="intro">
     <div class="container footer-inner">
       <h2 class="footer-heading" data-anim-role="heading">CONTACT ME</h2>
       <p id="footer-display-name" class="footer-name" data-anim-role="body">Phan Quoc Dat (+84pastel)</p>

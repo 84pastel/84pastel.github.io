@@ -560,8 +560,35 @@
   }
 
   /* ------------------------------------------------------------------------
-     Editorial Scroll Reveal & Motion Preset Engine
+     Yellow Color Theme Presets & Scroll Reveal Engine
      ------------------------------------------------------------------------ */
+  const THEME_STORAGE_KEY = '84pastel_theme_preset';
+  const VALID_THEMES = new Set([
+    'ivory-gold',
+    'butter-linen',
+    'sunlit-ochre',
+    'amber-editorial',
+    'citron-olive',
+    'obsidian-amber'
+  ]);
+
+  function normalizeTheme(data) {
+    const preset = String(data?.theme?.preset || '').trim();
+    return VALID_THEMES.has(preset) ? preset : 'ivory-gold';
+  }
+
+  function applyThemeConfig(data) {
+    const preset = normalizeTheme(data);
+    document.documentElement.dataset.theme = preset;
+    if (!isPreview) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, preset);
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+  }
+
   const VALID_PACES = new Set(['reference', 'balanced', 'snappy']);
   const VALID_HOVERS = new Set(['soft-dim', 'editorial-lift', 'minimal']);
   const VALID_PRESETS = new Set([
@@ -584,10 +611,12 @@
       hero: 'fade-in',
       about: 'editorial-split',
       galleries: 'editorial-split',
-      audioIndex: 'fade-in',
-      audioDetail: 'fade-up',
+      audioHeader: 'editorial-split',
+      audioIndex: 'stagger-up',
+      audioDetail: 'stagger-up',
+      videoHeader: 'editorial-split',
       video: 'editorial-split',
-      contact: 'fade-in',
+      contact: 'editorial-split',
       footer: 'editorial-split'
     }
   };
@@ -618,8 +647,26 @@
     return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   }
 
+  function isInRevealViewport(secEl) {
+    const rect = secEl.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    const inset = vh < 460 ? 24 : 56;
+    return rect.top < (vh - inset) && rect.bottom > inset;
+  }
+
   function stampAnimIndices(secEl) {
     if (!secEl) return;
+    if (secEl.classList.contains('anim-slot') && secEl.parentElement) {
+      const slots = Array.from(secEl.parentElement.children)
+        .filter((node) => node.classList?.contains('anim-slot'));
+      const slotIdx = slots.indexOf(secEl);
+      const cols = secEl.parentElement.classList.contains('media-gallery-grid--video') ? 2 : 3;
+      const localIdx = slotIdx >= 0 ? (slotIdx % cols) : 0;
+      secEl.querySelectorAll('[data-anim-role]').forEach((node) => {
+        node.style.setProperty('--anim-index', String(localIdx));
+      });
+      return;
+    }
     Array.from(secEl.querySelectorAll('[data-anim-role]')).forEach((node, idx) => {
       node.style.setProperty('--anim-index', String(Math.min(idx, 8)));
     });
@@ -650,7 +697,7 @@
     revealFocusBound = true;
     document.addEventListener('focusin', (event) => {
       const sec = event.target?.closest?.('[data-anim-section]');
-      if (!sec) return;
+      if (!sec || sec.hidden || sec.closest('[hidden]')) return;
       if (sec.dataset.animState !== 'in') {
         sec.dataset.animState = 'in';
         syncSectionVideos(sec, true);
@@ -669,7 +716,11 @@
 
       entries.forEach((entry) => {
         const target = entry.target;
-        if (target._replaying) return;
+        if (target.hidden || target.closest('[hidden]')) {
+          revealObserver.unobserve(target);
+          return;
+        }
+        if (target._replaying || target._entering) return;
 
         if (entry.isIntersecting) {
           target.dataset.animState = 'in';
@@ -683,7 +734,7 @@
         if (!revealReverseEnabled || prefersReducedMotion() || target.dataset.animPreset === 'none') {
           return;
         }
-        if (target.dataset.animState === 'pending') {
+        if (target.dataset.animState === 'pending' || target.dataset.animState === 'intro') {
           return;
         }
 
@@ -709,7 +760,70 @@
     return revealObserver;
   }
 
+  function enterSectionFromIntro(secEl, obs) {
+    if (!secEl) return;
+    secEl._entering = true;
+    if (secEl._enterTimer) {
+      clearTimeout(secEl._enterTimer);
+      secEl._enterTimer = 0;
+    }
+    if (secEl._animRaf) {
+      cancelAnimationFrame(secEl._animRaf);
+      secEl._animRaf = 0;
+    }
+    if (!secEl.dataset.animState) {
+      secEl.dataset.animState = 'intro';
+    }
+    void secEl.offsetWidth;
+    secEl._animRaf = requestAnimationFrame(() => {
+      secEl._animRaf = requestAnimationFrame(() => {
+        secEl._animRaf = 0;
+        secEl.dataset.animState = 'in';
+        syncSectionVideos(secEl, true);
+        if (obs) obs.observe(secEl);
+        secEl._enterTimer = setTimeout(() => {
+          secEl._enterTimer = 0;
+          secEl._entering = false;
+        }, 250);
+      });
+    });
+  }
+
+  function bootstrapInitialAnimations() {
+    const reduced = prefersReducedMotion();
+    if (!reduced) {
+      document.documentElement.classList.add('js-anim-ready');
+    } else {
+      document.documentElement.classList.remove('js-anim-ready');
+    }
+    bindRevealFocusGuard();
+
+    const obs = (!reduced && 'IntersectionObserver' in window) ? getRevealObserver() : null;
+    document.querySelectorAll('[data-anim-section]').forEach((sec) => {
+      stampAnimIndices(sec);
+      if (sec.hidden || sec.closest('[hidden]')) {
+        if (obs) obs.unobserve(sec);
+        return;
+      }
+      const preset = sec.dataset.animPreset || 'fade-in';
+      if (reduced || preset === 'none' || !obs) {
+        sec.dataset.animState = 'in';
+        syncSectionVideos(sec, true);
+        return;
+      }
+      if (isInRevealViewport(sec)) {
+        enterSectionFromIntro(sec, obs);
+      } else {
+        sec.dataset.animState = 'pending';
+        syncSectionVideos(sec, false);
+        obs.observe(sec);
+      }
+    });
+  }
+
   function applyAnimationsConfig(data, { observe = true } = {}) {
+    applyThemeConfig(data);
+
     const cfg = normalizeAnimations(data);
     const reduced = prefersReducedMotion();
     revealReverseEnabled = cfg.reverseOnExit;
@@ -732,6 +846,11 @@
       sec.dataset.animPreset = preset;
       stampAnimIndices(sec);
 
+      if (sec.hidden || sec.closest('[hidden]')) {
+        if (revealObserver) revealObserver.unobserve(sec);
+        return;
+      }
+
       if (reduced || preset === 'none' || !('IntersectionObserver' in window)) {
         sec.dataset.animState = 'in';
         syncSectionVideos(sec, true);
@@ -740,21 +859,23 @@
       }
 
       const obs = getRevealObserver();
+      const curState = sec.dataset.animState;
+
+      if (sec._entering || curState === 'in') {
+        if (obs) obs.observe(sec);
+        return;
+      }
+
       if (observe) {
-        const rect = sec.getBoundingClientRect();
-        const vh = window.innerHeight || document.documentElement.clientHeight || 800;
-        const inset = vh < 460 ? 24 : 56;
-        const inView = rect.top < (vh - inset) && rect.bottom > inset;
-        if (inView) {
-          sec.dataset.animState = 'in';
-          syncSectionVideos(sec, true);
-        } else if (sec.dataset.animState !== 'in') {
+        if (isInRevealViewport(sec)) {
+          enterSectionFromIntro(sec, obs);
+        } else {
           sec.dataset.animState = 'pending';
           syncSectionVideos(sec, false);
+          if (obs) obs.observe(sec);
         }
-        if (obs) obs.observe(sec);
       } else {
-        if (!cfg.reverseOnExit || !sec.dataset.animState) {
+        if (!cfg.reverseOnExit || !curState || curState === 'intro') {
           sec.dataset.animState = 'in';
           syncSectionVideos(sec, true);
         }
@@ -772,6 +893,11 @@
       clearTimeout(secEl._replayTimer);
       secEl._replayTimer = 0;
     }
+    if (secEl._enterTimer) {
+      clearTimeout(secEl._enterTimer);
+      secEl._enterTimer = 0;
+    }
+    secEl._entering = false;
     if (secEl._animRaf) {
       cancelAnimationFrame(secEl._animRaf);
       secEl._animRaf = 0;
@@ -780,7 +906,7 @@
     if (shouldScroll) {
       const key = secEl.dataset.animSection;
       const behavior = reduced ? 'auto' : 'smooth';
-      if (key === 'header' || key === 'hero') {
+      if (key === 'header' || key === 'hero' || key === 'audioHeader' || key === 'videoHeader') {
         window.scrollTo({ top: 0, behavior });
       } else {
         secEl.scrollIntoView({ behavior, block: 'center' });
@@ -949,6 +1075,7 @@
     if (!audioData || !Array.isArray(audioData.collections)) return;
 
     const pageSec = document.getElementById('audio-page-section');
+    const headerSec = document.getElementById('audio-header-section');
     const indexSection = document.getElementById('audio-index');
     const detailSection = document.getElementById('audio-detail');
     const detailSubbar = document.getElementById('audio-detail-subbar');
@@ -961,11 +1088,14 @@
 
     const slug = decodeURIComponent(window.location.hash.replace(/^#/, '').trim());
     const col = slug ? audioData.collections.find((c) => c.id === slug) : null;
-    const hasMounted = document.documentElement.classList.contains('js-anim-ready') || Boolean(pageSec?.dataset.animState);
+    const reduced = prefersReducedMotion();
+    const obs = (!reduced && 'IntersectionObserver' in window) ? getRevealObserver() : null;
+    const hasMounted = document.documentElement.classList.contains('js-anim-ready') || Boolean(headerSec?.dataset.animState);
     const animCfg = normalizeAnimations(currentData);
+    const prevColId = pageSec?.dataset.activeCollection || '';
 
     if (!col) {
-      const switched = Boolean(pageSec && pageSec.dataset.animSection !== 'audioIndex');
+      const switched = Boolean(prevColId);
       if (indexSection) indexSection.hidden = false;
       if (detailSection) detailSection.hidden = true;
       if (detailSubbar) detailSubbar.hidden = true;
@@ -978,22 +1108,40 @@
       if (detailDesc) detailDesc.hidden = true;
       document.title = 'Audio — PHAN QUOC DAT (+84pastel)';
 
-      if (pageSec) {
-        pageSec.dataset.animSection = 'audioIndex';
-        delete pageSec.dataset.activeCollection;
-        pageSec.dataset.animPreset = animCfg.sections.audioIndex;
-        stampAnimIndices(pageSec);
-        if (hasMounted && switched) {
-          replaySectionAnimation(pageSec, false);
-        }
+      if (pageSec) delete pageSec.dataset.activeCollection;
+      if (obs) {
+        if (detailSubbar) obs.unobserve(detailSubbar);
+        detailSection?.querySelectorAll('[data-anim-section]').forEach((node) => obs.unobserve(node));
+      }
+
+      const nodes = [];
+      if (headerSec) {
+        headerSec.dataset.animPreset = animCfg.sections.audioHeader;
+        stampAnimIndices(headerSec);
+        nodes.push(headerSec);
+      }
+      indexSection?.querySelectorAll('.anim-slot').forEach((slot) => {
+        slot.dataset.animPreset = animCfg.sections.audioIndex;
+        stampAnimIndices(slot);
+        nodes.push(slot);
+      });
+
+      if (hasMounted && switched) {
+        nodes.forEach((node) => {
+          if (reduced || node.dataset.animPreset === 'none' || !obs) {
+            node.dataset.animState = 'in';
+          } else if (isInRevealViewport(node)) {
+            replaySectionAnimation(node, false);
+          } else {
+            node.dataset.animState = 'pending';
+            obs.observe(node);
+          }
+        });
       }
       return;
     }
 
-    const switched = Boolean(
-      pageSec &&
-      (pageSec.dataset.animSection !== 'audioDetail' || pageSec.dataset.activeCollection !== col.id)
-    );
+    const switched = prevColId !== col.id;
 
     if (indexSection) indexSection.hidden = true;
     if (detailSection) detailSection.hidden = false;
@@ -1001,6 +1149,10 @@
     if (detailCrumb) detailCrumb.textContent = col.title;
     if (mainTitle) mainTitle.textContent = col.title;
     if (mainIntro) mainIntro.hidden = true;
+
+    if (obs) {
+      indexSection?.querySelectorAll('[data-anim-section]').forEach((node) => obs.unobserve(node));
+    }
 
     if (detailCredit) {
       detailCredit.hidden = !col.credit;
@@ -1049,19 +1201,50 @@
         tile.addEventListener('click', () => {
           if (lightbox) lightbox.open('audio', itemsWithCredit, idx);
         });
-        gridTracks.appendChild(tile);
+        const slot = el('div', {
+          className: 'anim-slot',
+          'data-anim-section': 'audioDetail',
+          'data-anim-preset': animCfg.sections.audioDetail
+        }, [tile]);
+        gridTracks.appendChild(slot);
+        stampAnimIndices(slot);
       });
     }
 
     if (pageSec) {
-      pageSec.dataset.animSection = 'audioDetail';
       pageSec.dataset.activeCollection = col.id;
-      pageSec.dataset.animPreset = animCfg.sections.audioDetail;
-      stampAnimIndices(pageSec);
-      if (hasMounted && switched) {
-        replaySectionAnimation(pageSec, false);
-      }
     }
+
+    const detailNodes = [];
+    if (detailSubbar) {
+      detailSubbar.dataset.animPreset = animCfg.sections.audioDetail;
+      stampAnimIndices(detailSubbar);
+      detailNodes.push(detailSubbar);
+    }
+    if (headerSec) {
+      headerSec.dataset.animPreset = animCfg.sections.audioHeader;
+      stampAnimIndices(headerSec);
+      if (hasMounted && switched) detailNodes.push(headerSec);
+    }
+    gridTracks?.querySelectorAll('.anim-slot').forEach((slot) => detailNodes.push(slot));
+
+    detailNodes.forEach((node) => {
+      if (reduced || node.dataset.animPreset === 'none' || !obs) {
+        node.dataset.animState = 'in';
+        return;
+      }
+      if (hasMounted && (switched || !node.dataset.animState)) {
+        if (isInRevealViewport(node)) {
+          replaySectionAnimation(node, false);
+        } else {
+          node.dataset.animState = 'pending';
+          obs.observe(node);
+        }
+      } else if (!node.dataset.animState) {
+        node.dataset.animState = 'in';
+        obs.observe(node);
+      }
+    });
   }
 
   function renderAudioPage(data, lightbox, forceRenderIndex) {
@@ -1070,10 +1253,17 @@
 
     const gridIndex = document.getElementById('audio-collections-grid');
     const backBtn = document.getElementById('audio-back-btn');
+    const headerTitle = document.getElementById('audio-main-title');
+    const headerIntro = document.getElementById('audio-main-intro');
+    if (forceRenderIndex && !window.location.hash) {
+      if (headerTitle) headerTitle.textContent = audioData.heading || 'AUDIO';
+      if (headerIntro) headerIntro.textContent = audioData.intro || '';
+    }
 
     if (forceRenderIndex && gridIndex) {
       gridIndex.replaceChildren();
-      audioData.collections.forEach((col) => {
+      const indexPreset = normalizeAnimations(data).sections.audioIndex;
+      audioData.collections.forEach((col, idx) => {
         const count = Array.isArray(col.tracks) ? col.tracks.length : 0;
         const card = el('a', {
           className: 'vertical-card',
@@ -1088,16 +1278,21 @@
               alt: col.coverAlt || col.title,
               width: 660,
               height: 880,
-              eager: false,
+              eager: idx < 3,
               decorative: true
             })
           ]),
           el('h2', { className: 'vertical-card__title', textContent: col.title }),
           el('p', { className: 'vertical-card__meta', textContent: `${count} ${count === 1 ? 'track' : 'tracks'}` })
         ]);
-        gridIndex.appendChild(card);
+        const slot = el('div', {
+          className: 'anim-slot',
+          'data-anim-section': 'audioIndex',
+          'data-anim-preset': indexPreset
+        }, [card]);
+        gridIndex.appendChild(slot);
+        stampAnimIndices(slot);
       });
-      stampAnimIndices(gridIndex.closest('[data-anim-section]'));
     }
 
     if (!audioEventsBound) {
@@ -1145,11 +1340,17 @@
 
     if (forceRender && container) {
       container.replaceChildren();
+      const videoPreset = normalizeAnimations(data).sections.video;
       let globalOffset = 0;
       videoData.sections.forEach((sec) => {
-        const group = el('section', { className: 'video-category-group' }, [
+        const headerWrap = el('div', {
+          className: 'video-category-header',
+          'data-anim-section': 'video',
+          'data-anim-preset': videoPreset
+        }, [
           el('h2', { className: 'video-category-title', 'data-anim-role': 'heading', textContent: sec.title })
         ]);
+        const group = el('section', { className: 'video-category-group' }, [headerWrap]);
         const grid = el('div', { className: 'media-gallery-grid media-gallery-grid--video' });
         const secItems = Array.isArray(sec.items) ? sec.items : [];
 
@@ -1180,14 +1381,20 @@
               el('p', { className: 'media-tile__sub', textContent: item.role })
             ])
           ]);
-          grid.appendChild(tile);
+          const slot = el('div', {
+            className: 'anim-slot',
+            'data-anim-section': 'video',
+            'data-anim-preset': videoPreset
+          }, [tile]);
+          grid.appendChild(slot);
+          stampAnimIndices(slot);
         });
 
         globalOffset += secItems.length;
         group.appendChild(grid);
         container.appendChild(group);
+        stampAnimIndices(headerWrap);
       });
-      stampAnimIndices(container.closest('[data-anim-section]'));
     }
 
     if (!videoEventsBound && container) {
@@ -1320,17 +1527,25 @@
       } else if (msg.type === '84pastel-preview-replay') {
         if (msg.section === 'all') {
           document.querySelectorAll('[data-anim-section]').forEach((sec) => {
+            if (sec.hidden || sec.closest('[hidden]')) return;
             replaySectionAnimation(sec, false);
           });
         } else if (msg.section) {
           const secKey = String(msg.section);
-          let target = Array.from(document.querySelectorAll('[data-anim-section]'))
-            .find((elNode) => elNode.dataset.animSection === secKey);
-          if (!target && (secKey === 'audioIndex' || secKey === 'audioDetail')) {
-            target = document.getElementById('audio-page-section');
-          }
-          if (target) {
-            replaySectionAnimation(target, true);
+          const targets = Array.from(document.querySelectorAll('[data-anim-section]'))
+            .filter((elNode) => elNode.dataset.animSection === secKey && !elNode.hidden && !elNode.closest('[hidden]'));
+          if (targets.length > 0) {
+            const firstTarget = targets[0];
+            if (!isInRevealViewport(firstTarget)) {
+              const reduced = prefersReducedMotion();
+              const behavior = reduced ? 'auto' : 'smooth';
+              if (secKey === 'header' || secKey === 'hero' || secKey === 'audioHeader' || secKey === 'videoHeader') {
+                window.scrollTo({ top: 0, behavior });
+              } else {
+                firstTarget.scrollIntoView({ behavior, block: 'center' });
+              }
+            }
+            targets.forEach((node) => replaySectionAnimation(node, false));
           }
         }
       }
@@ -1374,6 +1589,7 @@
     const lightbox = createLightboxController();
 
     setupPreviewBridge(lightbox);
+    bootstrapInitialAnimations();
 
     let data = null;
     try {

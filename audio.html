@@ -5,18 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Audio — PHAN QUOC DAT (+84pastel)</title>
   <meta name="description" content="Music production, collaborative releases, remixes, and sound design by Phan Quoc Dat (+84pastel / Cloudy).">
-  <meta name="portfolio-rev" content="2026-12-16T13:45:00Z">
+  <meta name="portfolio-rev" content="2026-12-17T04:30:00Z">
   <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Lora:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/css/style.css">
+  <script>
+    (() => {
+      try {
+        const t = localStorage.getItem('84pastel_theme_preset');
+        if (t && /^[a-z0-9-]+$/.test(t)) document.documentElement.dataset.theme = t;
+      } catch {}
+      if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-anim-ready');
+      }
+    })();
+  </script>
   <script defer src="./assets/js/site.js"></script>
 </head>
 <body data-page="audio" data-anim-pace="reference" data-card-hover="soft-dim" data-anim-reverse="true">
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
-  <header class="site-header" data-anim-section="header">
+  <header class="site-header" data-anim-section="header" data-anim-preset="fade-in" data-anim-state="intro">
     <div class="brand-band" data-anim-role="lead">
       <a class="brand-link" href="./">
         <span class="brand-name">PHAN QUOC DAT</span>
@@ -25,17 +36,25 @@
     </div>
     <nav class="nav-band" data-anim-role="nav" aria-label="Primary">
       <ul class="nav-list">
-        <li><a class="nav-link" href="./">Home</a></li>
-        <li><a class="nav-link" href="./audio.html" aria-current="page">Audio</a></li>
-        <li><a class="nav-link" href="./video.html">Video</a></li>
-        <li><a class="nav-link" href="./contact.html">Contact</a></li>
+        <li class="nav-item nav-item--home">
+          <a class="nav-link nav-link--home" href="./" aria-label="Home" title="Home">
+            <svg class="nav-home-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path class="nav-home-icon__fill" d="M4.5 10.6 12 4.4l7.5 6.2V19a1.5 1.5 0 0 1-1.5 1.5h-4.25v-5.25a1.75 1.75 0 0 0-3.5 0v5.25H6A1.5 1.5 0 0 1 4.5 19v-8.4Z"/>
+              <path d="M3 11.2 12 3.8l9 7.4"/>
+              <path d="M5 9.8V19a1.5 1.5 0 0 0 1.5 1.5h3.75v-5.25a1.75 1.75 0 0 1 3.5 0v5.25h3.75A1.5 1.5 0 0 0 19 19V9.8"/>
+            </svg>
+          </a>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="./audio.html" aria-current="page">Audio</a></li>
+        <li class="nav-item"><a class="nav-link" href="./video.html">Video</a></li>
+        <li class="nav-item"><a class="nav-link" href="./contact.html">Contact</a></li>
       </ul>
     </nav>
   </header>
 
   <main id="main-content" tabindex="-1">
-    <div id="audio-detail-subbar" class="detail-subbar" hidden>
-      <div class="container detail-subbar__inner">
+    <div id="audio-detail-subbar" class="detail-subbar" data-anim-section="audioDetail" data-anim-preset="stagger-up" hidden>
+      <div class="container detail-subbar__inner" data-anim-role="heading">
         <a id="audio-back-btn" class="back-link" href="./audio.html">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           <span>Back to Audio</span>
@@ -44,9 +63,9 @@
       </div>
     </div>
 
-    <section id="audio-page-section" class="page-section" data-anim-section="audioIndex" aria-labelledby="audio-main-title">
+    <section id="audio-page-section" class="page-section" aria-labelledby="audio-main-title">
       <div class="container">
-        <div class="page-header">
+        <div id="audio-header-section" class="page-header" data-anim-section="audioHeader" data-anim-preset="editorial-split" data-anim-state="intro">
           <h1 id="audio-main-title" class="section-heading section-heading--centered" data-anim-role="heading">AUDIO</h1>
           <hr class="gold-rule gold-rule--centered" data-anim-role="heading" aria-hidden="true">
           <p id="audio-main-intro" class="section-intro" data-anim-role="sub">Original productions, collaborative releases, remixes, and sound design as +84pastel (Cloudy).</p>
@@ -56,83 +75,93 @@
 
         <div id="audio-index">
           <div id="audio-collections-grid" class="audio-collections-grid">
-            <a class="vertical-card" data-anim-role="item" href="#collaborative">
-              <div class="vertical-card__frame">
-                <img
-                  class="vertical-card__img"
-                  src="./assets/img/cover-collaborative.webp"
-                  alt="Collaborative music releases cover art"
-                  width="660"
-                  height="880"
-                  fetchpriority="high"
-                  decoding="async"
-                >
-              </div>
-              <h2 class="vertical-card__title">Collaborative</h2>
-              <p class="vertical-card__meta">3 tracks</p>
-            </a>
+            <div class="anim-slot" data-anim-section="audioIndex" data-anim-preset="stagger-up" data-anim-state="intro">
+              <a class="vertical-card" data-anim-role="item" href="#collaborative">
+                <div class="vertical-card__frame">
+                  <img
+                    class="vertical-card__img"
+                    src="./assets/img/cover-collaborative.webp"
+                    alt="Collaborative music releases cover art"
+                    width="660"
+                    height="880"
+                    fetchpriority="high"
+                    decoding="async"
+                  >
+                </div>
+                <h2 class="vertical-card__title">Collaborative</h2>
+                <p class="vertical-card__meta">3 tracks</p>
+              </a>
+            </div>
 
-            <a class="vertical-card" data-anim-role="item" href="#remix">
-              <div class="vertical-card__frame">
-                <img
-                  class="vertical-card__img"
-                  src="./assets/img/cover-remix.webp"
-                  alt="Cloudy remix collection cover art"
-                  width="660"
-                  height="880"
-                  decoding="async"
-                >
-              </div>
-              <h2 class="vertical-card__title">Remix</h2>
-              <p class="vertical-card__meta">4 tracks</p>
-            </a>
+            <div class="anim-slot" data-anim-section="audioIndex" data-anim-preset="stagger-up" data-anim-state="intro">
+              <a class="vertical-card" data-anim-role="item" href="#remix">
+                <div class="vertical-card__frame">
+                  <img
+                    class="vertical-card__img"
+                    src="./assets/img/cover-remix.webp"
+                    alt="Cloudy remix collection cover art"
+                    width="660"
+                    height="880"
+                    decoding="async"
+                  >
+                </div>
+                <h2 class="vertical-card__title">Remix</h2>
+                <p class="vertical-card__meta">4 tracks</p>
+              </a>
+            </div>
 
-            <a class="vertical-card" data-anim-role="item" href="#uriel-series">
-              <div class="vertical-card__frame">
-                <img
-                  class="vertical-card__img"
-                  src="./assets/img/cover-uriel-series.webp"
-                  alt="Uriel personal series cover art"
-                  width="660"
-                  height="880"
-                  decoding="async"
-                >
-              </div>
-              <h2 class="vertical-card__title">Uriel — Personal Series</h2>
-              <p class="vertical-card__meta">6 tracks</p>
-            </a>
+            <div class="anim-slot" data-anim-section="audioIndex" data-anim-preset="stagger-up" data-anim-state="intro">
+              <a class="vertical-card" data-anim-role="item" href="#uriel-series">
+                <div class="vertical-card__frame">
+                  <img
+                    class="vertical-card__img"
+                    src="./assets/img/cover-uriel-series.webp"
+                    alt="Uriel personal series cover art"
+                    width="660"
+                    height="880"
+                    decoding="async"
+                  >
+                </div>
+                <h2 class="vertical-card__title">Uriel — Personal Series</h2>
+                <p class="vertical-card__meta">6 tracks</p>
+              </a>
+            </div>
 
-            <a class="vertical-card" data-anim-role="item" href="#lan-giao-diem">
-              <div class="vertical-card__frame">
-                <img
-                  class="vertical-card__img"
-                  src="./assets/img/cover-lan-giao-diem.webp"
-                  alt="Uriel — Lần Giao Điểm EP cover art"
-                  width="660"
-                  height="880"
-                  loading="lazy"
-                  decoding="async"
-                >
-              </div>
-              <h2 class="vertical-card__title">Uriel — Lần Giao Điểm EP</h2>
-              <p class="vertical-card__meta">3 tracks</p>
-            </a>
+            <div class="anim-slot" data-anim-section="audioIndex" data-anim-preset="stagger-up" data-anim-state="intro">
+              <a class="vertical-card" data-anim-role="item" href="#lan-giao-diem">
+                <div class="vertical-card__frame">
+                  <img
+                    class="vertical-card__img"
+                    src="./assets/img/cover-lan-giao-diem.webp"
+                    alt="Uriel — Lần Giao Điểm EP cover art"
+                    width="660"
+                    height="880"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </div>
+                <h2 class="vertical-card__title">Uriel — Lần Giao Điểm EP</h2>
+                <p class="vertical-card__meta">3 tracks</p>
+              </a>
+            </div>
 
-            <a class="vertical-card" data-anim-role="item" href="#unreleased">
-              <div class="vertical-card__frame">
-                <img
-                  class="vertical-card__img"
-                  src="./assets/img/cover-unreleased.webp"
-                  alt="Unreleased +84pastel works cover art"
-                  width="660"
-                  height="880"
-                  loading="lazy"
-                  decoding="async"
-                >
-              </div>
-              <h2 class="vertical-card__title">Unreleased</h2>
-              <p class="vertical-card__meta">4 tracks</p>
-            </a>
+            <div class="anim-slot" data-anim-section="audioIndex" data-anim-preset="stagger-up" data-anim-state="intro">
+              <a class="vertical-card" data-anim-role="item" href="#unreleased">
+                <div class="vertical-card__frame">
+                  <img
+                    class="vertical-card__img"
+                    src="./assets/img/cover-unreleased.webp"
+                    alt="Unreleased +84pastel works cover art"
+                    width="660"
+                    height="880"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </div>
+                <h2 class="vertical-card__title">Unreleased</h2>
+                <p class="vertical-card__meta">4 tracks</p>
+              </a>
+            </div>
           </div>
         </div>
 
@@ -164,7 +193,7 @@
     <div id="lightbox-thumbs" class="lightbox__thumbs" aria-label="Collection tracks"></div>
   </dialog>
 
-  <footer class="site-footer" data-anim-section="footer">
+  <footer class="site-footer" data-anim-section="footer" data-anim-preset="editorial-split" data-anim-state="intro">
     <div class="container footer-inner">
       <h2 class="footer-heading" data-anim-role="heading">CONTACT ME</h2>
       <p id="footer-display-name" class="footer-name" data-anim-role="body">Phan Quoc Dat (+84pastel)</p>
