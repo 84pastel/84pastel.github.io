@@ -1084,3 +1084,175 @@ textarea {
     grid-column: 1 / -1;
   }
 }
+
+/* Contact Link Icon Customization & Rich-Media Select Picker */
+.contact-link-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.contact-link-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-gold-dark);
+  flex: none;
+}
+
+.contact-link-icon--img {
+  display: block;
+  object-fit: contain;
+  border-radius: 3px;
+}
+
+.contact-link-icon--mask {
+  display: inline-block;
+  background-color: var(--accent-gold-dark);
+  mask: var(--icon-mask) no-repeat center / contain;
+  -webkit-mask: var(--icon-mask) no-repeat center / contain;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+.icon-picker__row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.icon-picker__preview {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-canvas);
+  color: var(--accent-gold-dark);
+  flex: none;
+}
+
+.icon-custom-panel {
+  margin-top: 0.55rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-canvas);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.icon-custom-panel[hidden] {
+  display: none;
+}
+
+.icon-custom-row {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.icon-custom-row input[type="text"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.icon-custom-row .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+.icon-tint-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.icon-tint-check input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin: 0;
+}
+
+@supports (appearance: base-select) {
+  select.icon-select,
+  select.icon-select::picker(select) {
+    appearance: base-select;
+  }
+
+  select.icon-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 38px;
+    cursor: pointer;
+  }
+
+  select.icon-select selectedcontent {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  select.icon-select selectedcontent svg {
+    flex: none;
+    color: var(--accent-gold-dark);
+  }
+
+  select.icon-select::picker-icon {
+    color: var(--ink-muted);
+    transition: rotate 0.2s ease;
+  }
+
+  select.icon-select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  select.icon-select::picker(select) {
+    background-color: var(--bg-elevated);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 0.35rem;
+    max-height: 280px;
+    box-shadow: var(--shadow-soft);
+    width: anchor-size(width);
+  }
+
+  select.icon-select option {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  select.icon-select option svg {
+    flex: none;
+    color: var(--accent-gold-dark);
+  }
+
+  select.icon-select option:hover {
+    background-color: var(--bg-surface);
+  }
+
+  select.icon-select option:checked {
+    background-color: var(--accent-gold-soft);
+    color: var(--ink-primary);
+  }
+
+  select.icon-select option:checked .icon-option-label {
+    font-weight: 600;
+  }
+}

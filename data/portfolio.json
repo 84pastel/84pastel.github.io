@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-17T09:35:41.482Z",
+  "revision": "2026-12-17T09:45:00Z",
   "site": {
     "brandName": "PHAN QUOC DAT",
     "handle": "+84pastel",
@@ -384,12 +384,12 @@
       {
         "label": "Facebook",
         "url": "https://www.facebook.com/phnqdat",
-        "icon": "link"
+        "icon": "facebook"
       },
       {
         "label": "Instagram",
         "url": "https://www.instagram.com/84.pastel",
-        "icon": "link"
+        "icon": "instagram"
       },
       {
         "label": "Linktree",
@@ -399,7 +399,7 @@
       {
         "label": "Beatstars",
         "url": "https://84pastel.beatstars.com",
-        "icon": "link"
+        "icon": "beatstars"
       }
     ]
   }

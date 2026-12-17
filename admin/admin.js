@@ -1553,20 +1553,229 @@
     });
   }
 
+  function buildIconOption(value, labelText, iconId) {
+    const opt = document.createElement('option');
+    opt.value = value;
+    if (iconId && window.PASTEL_ICONS?.createBuiltinSvg) {
+      opt.appendChild(window.PASTEL_ICONS.createBuiltinSvg(iconId, 16));
+    }
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'icon-option-label';
+    labelSpan.textContent = labelText;
+    opt.appendChild(labelSpan);
+    return opt;
+  }
+
+  function contactIconPickerField({
+    label,
+    targetKey,
+    iconValue,
+    customUrl,
+    customTint,
+    allowAuto = true,
+    defaultIcon = 'auto',
+    getUrl,
+    getLabel,
+    onChange
+  }) {
+    const selectId = `icon-sel-${Math.random().toString(36).slice(2, 9)}`;
+    const urlId = `icon-url-${Math.random().toString(36).slice(2, 9)}`;
+    const fileId = `icon-up-${Math.random().toString(36).slice(2, 9)}`;
+    const tintId = `icon-tint-${Math.random().toString(36).slice(2, 9)}`;
+
+    const validSet = window.PASTEL_ICONS?.VALID_ICON_IDS || new Set();
+    const initialRaw = String(iconValue || '').trim();
+    let initialIcon = initialRaw;
+    if (initialRaw === 'custom') {
+      initialIcon = 'custom';
+    } else if (allowAuto && (!initialRaw || initialRaw === 'auto')) {
+      initialIcon = 'auto';
+    } else if (!validSet.has(initialRaw)) {
+      initialIcon = defaultIcon;
+    }
+
+    const state = {
+      icon: initialIcon,
+      customIconUrl: String(customUrl || ''),
+      customIconTint: Boolean(customTint)
+    };
+
+    const previewBox = el('span', { className: 'icon-picker__preview', 'aria-hidden': 'true' });
+
+    const selectEl = el('select', {
+      id: selectId,
+      name: `icon-${targetKey}`,
+      className: 'icon-select',
+      'data-icon-select': targetKey
+    });
+    const triggerBtn = document.createElement('button');
+    triggerBtn.type = 'button';
+    triggerBtn.appendChild(document.createElement('selectedcontent'));
+    selectEl.appendChild(triggerBtn);
+
+    if (allowAuto) {
+      selectEl.appendChild(buildIconOption('auto', 'Auto-detect from URL', 'globe'));
+    }
+    (window.PASTEL_ICONS?.ICON_LIST || []).forEach((ic) => {
+      selectEl.appendChild(buildIconOption(ic.id, ic.label, ic.id));
+    });
+    selectEl.appendChild(buildIconOption('custom', 'Custom Icon (Upload / URL)', 'link'));
+    selectEl.value = state.icon;
+
+    const resetBtn = el('button', {
+      type: 'button',
+      className: 'btn btn--sm',
+      textContent: 'Reset',
+      'data-icon-reset': targetKey
+    });
+
+    const urlInput = el('input', {
+      id: urlId,
+      type: 'text',
+      value: state.customIconUrl,
+      placeholder: './assets/uploads/... or https://...',
+      'data-icon-url': targetKey
+    });
+    const fileInput = el('input', {
+      id: fileId,
+      className: 'upload-input',
+      type: 'file',
+      accept: 'image/svg+xml,image/png,image/webp,image/x-icon,image/*',
+      'data-icon-upload': targetKey
+    });
+    const tintCheck = el('input', {
+      id: tintId,
+      type: 'checkbox',
+      checked: state.customIconTint ? true : undefined,
+      'data-icon-tint': targetKey
+    });
+
+    const customPanel = el('div', { className: 'icon-custom-panel' }, [
+      el('label', { for: urlId, textContent: 'Custom Icon SVG / Image URL' }),
+      el('div', { className: 'icon-custom-row' }, [
+        urlInput,
+        el('label', { className: 'btn btn--sm', for: fileId, textContent: 'Upload Icon' }),
+        fileInput
+      ]),
+      el('label', { className: 'icon-tint-check', for: tintId }, [
+        tintCheck,
+        el('span', { textContent: 'Tint custom icon to theme accent' })
+      ])
+    ]);
+    customPanel.hidden = state.icon !== 'custom';
+
+    function isAtDefault() {
+      return state.icon === defaultIcon && !state.customIconUrl.trim() && !state.customIconTint;
+    }
+
+    function refreshPreview() {
+      previewBox.replaceChildren();
+      if (window.PASTEL_ICONS?.renderContactIcon) {
+        previewBox.appendChild(window.PASTEL_ICONS.renderContactIcon({
+          icon: state.icon,
+          customIconUrl: state.customIconUrl,
+          customIconTint: state.customIconTint,
+          url: getUrl ? getUrl() : '',
+          label: getLabel ? getLabel() : ''
+        }, {
+          fallbackId: defaultIcon === 'auto' ? 'link' : defaultIcon,
+          size: 18,
+          resolveUrl: resolveAdminMediaUrl
+        }));
+      }
+      resetBtn.disabled = isAtDefault();
+    }
+
+    selectEl.addEventListener('change', () => {
+      state.icon = selectEl.value;
+      customPanel.hidden = state.icon !== 'custom';
+      refreshPreview();
+      onChange({ ...state }, true);
+    });
+
+    urlInput.addEventListener('input', () => {
+      state.customIconUrl = urlInput.value;
+      refreshPreview();
+      onChange({ ...state }, false);
+    });
+
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files?.[0];
+      if (!f) return;
+      uploadAssetFile(f, (newUrl) => {
+        state.icon = 'custom';
+        state.customIconUrl = newUrl;
+        selectEl.value = 'custom';
+        urlInput.value = newUrl;
+        customPanel.hidden = false;
+        refreshPreview();
+        onChange({ ...state }, true);
+      });
+      fileInput.value = '';
+    });
+
+    tintCheck.addEventListener('change', () => {
+      state.customIconTint = tintCheck.checked;
+      refreshPreview();
+      onChange({ ...state }, true);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      state.icon = defaultIcon;
+      state.customIconUrl = '';
+      state.customIconTint = false;
+      selectEl.value = defaultIcon;
+      urlInput.value = '';
+      tintCheck.checked = false;
+      customPanel.hidden = true;
+      refreshPreview();
+      onChange({ ...state }, true);
+    });
+
+    refreshPreview();
+
+    const node = el('div', { className: 'field icon-picker', 'data-icon-picker': targetKey }, [
+      el('label', { for: selectId, textContent: label }),
+      el('div', { className: 'icon-picker__row' }, [
+        previewBox,
+        selectEl,
+        resetBtn
+      ]),
+      customPanel
+    ]);
+
+    return { node, refreshPreview };
+  }
+
+  function applyContactIconState(targetObj, iconKey, urlKey, tintKey, next) {
+    targetObj[iconKey] = next.icon;
+    if (next.customIconUrl && next.customIconUrl.trim()) {
+      targetObj[urlKey] = next.customIconUrl.trim();
+    } else {
+      delete targetObj[urlKey];
+    }
+    if (next.customIconTint) {
+      targetObj[tintKey] = true;
+    } else {
+      delete targetObj[tintKey];
+    }
+  }
+
   function renderContactPanel() {
     const host = panels.contact;
     host.replaceChildren();
     const c = portfolio.contact;
+    if (!Array.isArray(c.links)) c.links = [];
 
     const addLinkBtn = el('button', { type: 'button', className: 'btn btn--sm', textContent: '+ Add Direct Link' });
     addLinkBtn.addEventListener('click', () => {
-      c.links.push({ label: 'Instagram', url: 'https://instagram.com/', icon: 'link' });
+      c.links.push({ label: 'New Link', url: 'https://', icon: 'auto' });
       renderContactPanel();
       markDirtyAndSync(true);
     });
 
     const linksWrap = el('div', { className: 'nested-list' });
-    (c.links || []).forEach((lnk, idx) => {
+    c.links.forEach((lnk, idx) => {
       const up = el('button', { type: 'button', className: 'btn btn--sm', textContent: 'Up', disabled: idx === 0 ? '' : null });
       const dn = el('button', { type: 'button', className: 'btn btn--sm', textContent: 'Down', disabled: idx === c.links.length - 1 ? '' : null });
       const del = el('button', { type: 'button', className: 'btn btn--sm btn--danger', textContent: 'Remove' });
@@ -1589,16 +1798,93 @@
         markDirtyAndSync(true);
       });
 
-      linksWrap.appendChild(el('div', { className: 'nested-item' }, [
+      const headIconWrap = el('span', { className: 'contact-link-head-icon', 'aria-hidden': 'true' });
+      const headTitle = el('strong', { textContent: lnk.label || 'Direct Link' });
+
+      const refreshHeadIcon = () => {
+        headIconWrap.replaceChildren();
+        if (window.PASTEL_ICONS?.renderContactIcon) {
+          headIconWrap.appendChild(window.PASTEL_ICONS.renderContactIcon(lnk, {
+            fallbackId: 'link',
+            size: 16,
+            resolveUrl: resolveAdminMediaUrl
+          }));
+        }
+      };
+
+      const iconPicker = contactIconPickerField({
+        label: 'Website / Platform Icon',
+        targetKey: `link-${idx}`,
+        iconValue: lnk.icon,
+        customUrl: lnk.customIconUrl,
+        customTint: lnk.customIconTint,
+        allowAuto: true,
+        defaultIcon: 'auto',
+        getUrl: () => lnk.url,
+        getLabel: () => lnk.label,
+        onChange: (next, immediate) => {
+          applyContactIconState(lnk, 'icon', 'customIconUrl', 'customIconTint', next);
+          refreshHeadIcon();
+          markDirtyAndSync(immediate);
+        }
+      });
+
+      const refreshAll = () => {
+        refreshHeadIcon();
+        iconPicker.refreshPreview();
+      };
+      refreshHeadIcon();
+
+      linksWrap.appendChild(el('div', { className: 'nested-item', 'data-contact-link-idx': String(idx) }, [
         el('div', { className: 'panel-card__head' }, [
-          el('strong', { textContent: lnk.label || 'Direct Link' }),
+          el('span', { className: 'contact-link-head-title' }, [headIconWrap, headTitle]),
           el('div', { className: 'panel-card__actions' }, [up, dn, del])
         ]),
         el('div', { className: 'field-grid field-grid--2' }, [
-          textField('Label', lnk.label, (v) => { lnk.label = v; }),
-          textField('URL', lnk.url, (v) => { lnk.url = v; }, { type: 'url' })
-        ])
+          textField('Label', lnk.label, (v) => {
+            lnk.label = v;
+            headTitle.textContent = v || 'Direct Link';
+            refreshAll();
+          }),
+          textField('URL', lnk.url, (v) => {
+            lnk.url = v;
+            refreshAll();
+          }, { type: 'url' })
+        ]),
+        iconPicker.node
       ]));
+    });
+
+    const emailIconField = contactIconPickerField({
+      label: 'Email Icon',
+      targetKey: 'email',
+      iconValue: c.emailIcon || 'mail',
+      customUrl: c.emailCustomIconUrl,
+      customTint: c.emailCustomIconTint,
+      allowAuto: false,
+      defaultIcon: 'mail',
+      getUrl: () => `mailto:${c.email || ''}`,
+      getLabel: () => c.email || 'Email',
+      onChange: (next, immediate) => {
+        applyContactIconState(c, 'emailIcon', 'emailCustomIconUrl', 'emailCustomIconTint', next);
+        markDirtyAndSync(immediate);
+      }
+    });
+
+    const phoneIconField = contactIconPickerField({
+      label: 'Phone Icon',
+      targetKey: 'phone',
+      iconValue: c.phoneIcon || 'phone',
+      customUrl: c.phoneCustomIconUrl,
+      customTint: c.phoneCustomIconTint,
+      allowAuto: false,
+      defaultIcon: 'phone',
+      getUrl: () => `tel:${c.phone || ''}`,
+      getLabel: () => c.phone || 'Phone',
+      onChange: (next, immediate) => {
+        applyContactIconState(c, 'phoneIcon', 'phoneCustomIconUrl', 'phoneCustomIconTint', next);
+        markDirtyAndSync(immediate);
+      }
     });
 
     host.appendChild(el('div', { className: 'panel-card' }, [
@@ -1617,6 +1903,10 @@
       el('div', { className: 'field-grid field-grid--2' }, [
         textField('Email', c.email, (v) => { c.email = v; }, { type: 'email' }),
         textField('Phone', c.phone, (v) => { c.phone = v; })
+      ]),
+      el('div', { className: 'field-grid field-grid--2' }, [
+        emailIconField.node,
+        phoneIconField.node
       ]),
       visualMediaField('Contact Backdrop (Image or Video)', c.backdropImage, c.backdropMediaType, (v) => { c.backdropImage = v; }, (t) => { c.backdropMediaType = t; }),
       animationPresetField('Contact Card Animation', 'contact'),

@@ -1129,13 +1129,17 @@
     if (data.contact) {
       if (footerName) footerName.textContent = data.contact.displayName || '';
       if (footerEmail) {
-        footerEmail.textContent = data.contact.email || '';
-        footerEmail.setAttribute('href', `mailto:${data.contact.email || ''}`);
+        const emailVal = String(data.contact.email || '').trim();
+        footerEmail.textContent = emailVal;
+        footerEmail.setAttribute('href', emailVal ? `mailto:${emailVal}` : '#');
+        footerEmail.hidden = !emailVal;
       }
       if (footerPhone) {
-        footerPhone.textContent = data.contact.phone || '';
-        const digits = String(data.contact.phone || '').replace(/[^\d+]/g, '');
-        footerPhone.setAttribute('href', `tel:${digits}`);
+        const phoneVal = String(data.contact.phone || '').trim();
+        footerPhone.textContent = phoneVal;
+        const digits = phoneVal.replace(/[^\d+]/g, '');
+        footerPhone.setAttribute('href', digits ? `tel:${digits}` : '#');
+        footerPhone.hidden = !phoneVal;
       }
       if (footerLinks && Array.isArray(data.contact.links)) {
         footerLinks.replaceChildren();
@@ -1624,12 +1628,29 @@
       if (showSig) sigImg.src = safeMediaUrl(data.home.signatureImage);
     }
 
+    function renderLinkIcon(item, fallbackId) {
+      if (window.PASTEL_ICONS?.renderContactIcon) {
+        return window.PASTEL_ICONS.renderContactIcon(item, {
+          fallbackId,
+          size: 18,
+          resolveUrl: safeMediaUrl
+        });
+      }
+      return svgIcon(fallbackId);
+    }
+
     if (linksList) {
       linksList.replaceChildren();
       if (c.email) {
         linksList.appendChild(el('li', {}, [
           el('a', { className: 'contact-direct-link', href: `mailto:${c.email}` }, [
-            svgIcon('mail'),
+            renderLinkIcon({
+              icon: c.emailIcon || 'mail',
+              customIconUrl: c.emailCustomIconUrl,
+              customIconTint: c.emailCustomIconTint,
+              url: `mailto:${c.email}`,
+              label: c.email
+            }, 'mail'),
             el('span', { textContent: c.email })
           ])
         ]));
@@ -1638,7 +1659,13 @@
         const digits = String(c.phone).replace(/[^\d+]/g, '');
         linksList.appendChild(el('li', {}, [
           el('a', { className: 'contact-direct-link', href: `tel:${digits}` }, [
-            svgIcon('phone'),
+            renderLinkIcon({
+              icon: c.phoneIcon || 'phone',
+              customIconUrl: c.phoneCustomIconUrl,
+              customIconTint: c.phoneCustomIconTint,
+              url: `tel:${digits}`,
+              label: c.phone
+            }, 'phone'),
             el('span', { textContent: c.phone })
           ])
         ]));
@@ -1652,7 +1679,7 @@
               target: '_blank',
               rel: 'noopener noreferrer'
             }, [
-              svgIcon('link'),
+              renderLinkIcon(item, 'link'),
               el('span', { textContent: item.label })
             ])
           ]));
