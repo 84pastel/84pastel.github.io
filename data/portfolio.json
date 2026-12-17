@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-17T05:45:00Z",
+  "revision": "2026-12-17T08:32:59.895Z",
   "site": {
     "brandName": "PHAN QUOC DAT",
     "handle": "+84pastel",
@@ -8,7 +8,9 @@
     "repoName": "84pastel.github.io"
   },
   "theme": {
-    "preset": "ivory-gold"
+    "preset": "champagne-beige",
+    "removed": [],
+    "custom": {}
   },
   "animations": {
     "pace": "reference",
