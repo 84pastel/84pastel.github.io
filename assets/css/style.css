@@ -1,8 +1,8 @@
 /* ==========================================================================
    PHAN QUOC DAT (+84pastel) — Editorial Minimalist Stylesheet
-   6 WCAG-Verified Yellow Palettes Customizable via Studio Colors Tab:
-   ivory-gold (Default), butter-linen, sunlit-ochre, amber-editorial,
-   citron-olive, obsidian-amber
+   8 WCAG-Verified Yellow & Gold Palettes Customizable via Studio Colors Tab:
+   ivory-gold (Original Default), champagne-beige, gallery-gold, sandstone-linen,
+   marigold-editorial, obsidian-gold, velvet-forest-gold, midnight-navy-gold
    ========================================================================== */
 
 :root {
@@ -57,146 +57,214 @@
   --anim-stagger: 80ms;
 }
 
-:root[data-theme="butter-linen"] {
+:root[data-theme="champagne-beige"] {
   color-scheme: light;
-  --bg-canvas: #fffdf2;
-  --bg-surface: #fbf2cc;
-  --bg-sand: #f4e5a4;
+  --bg-canvas: #f7f1e3;
+  --bg-surface: #ede1c8;
+  --bg-sand: #e2cfa8;
+  --bg-elevated: #fcf9f2;
+  --header-bg: #ede1c8;
+  --nav-bg: #f7f1e3;
+
+  --ink-primary: #241b13;
+  --ink-secondary: #574636;
+  --ink-muted: #63503e;
+  --header-ink-muted: #584737;
+
+  --accent-gold: #946b0e;
+  --accent-gold-dark: #6b4a06;
+  --accent-gold-soft: rgba(148, 107, 14, 0.15);
+  --accent-contrast: #fffcf5;
+
+  --border-hairline: rgba(36, 27, 19, 0.13);
+  --border-strong: rgba(36, 27, 19, 0.25);
+  --contact-veil-inner: rgba(247, 241, 227, 0.72);
+  --contact-veil-outer: rgba(237, 225, 200, 0.86);
+  --contact-card-bg: rgba(252, 249, 242, 0.95);
+  --signature-filter: none;
+}
+
+:root[data-theme="gallery-gold"] {
+  color-scheme: light;
+  --bg-canvas: #faf9f5;
+  --bg-surface: #f1efe8;
+  --bg-sand: #e6e2d5;
+  --bg-elevated: #ffffff;
+  --header-bg: #f1efe8;
+  --nav-bg: #faf9f5;
+
+  --ink-primary: #141413;
+  --ink-secondary: #4a4842;
+  --ink-muted: #5c5951;
+  --header-ink-muted: #58554d;
+
+  --accent-gold: #a87d00;
+  --accent-gold-dark: #725300;
+  --accent-gold-soft: rgba(168, 125, 0, 0.14);
+  --accent-contrast: #141413;
+
+  --border-hairline: rgba(20, 20, 19, 0.11);
+  --border-strong: rgba(20, 20, 19, 0.24);
+  --contact-veil-inner: rgba(250, 249, 245, 0.72);
+  --contact-veil-outer: rgba(241, 239, 232, 0.86);
+  --contact-card-bg: rgba(255, 255, 255, 0.95);
+  --signature-filter: none;
+}
+
+:root[data-theme="sandstone-linen"] {
+  color-scheme: light;
+  --bg-canvas: #f3ead6;
+  --bg-surface: #e7d8b9;
+  --bg-sand: #dac49a;
+  --bg-elevated: #faf4e6;
+  --header-bg: #e7d8b9;
+  --nav-bg: #f3ead6;
+
+  --ink-primary: #261e15;
+  --ink-secondary: #534332;
+  --ink-muted: #5e4c39;
+  --header-ink-muted: #534332;
+
+  --accent-gold: #966d0c;
+  --accent-gold-dark: #674804;
+  --accent-gold-soft: rgba(150, 109, 12, 0.16);
+  --accent-contrast: #fffbf2;
+
+  --border-hairline: rgba(38, 30, 21, 0.14);
+  --border-strong: rgba(38, 30, 21, 0.26);
+  --contact-veil-inner: rgba(243, 234, 214, 0.72);
+  --contact-veil-outer: rgba(231, 216, 185, 0.86);
+  --contact-card-bg: rgba(250, 244, 230, 0.95);
+  --signature-filter: none;
+}
+
+:root[data-theme="marigold-editorial"] {
+  color-scheme: light;
+  --bg-canvas: #fdfaf1;
+  --bg-surface: #f7eed4;
+  --bg-sand: #eddca8;
   --bg-elevated: #fffdf8;
-  --header-bg: #fbf2cc;
-  --nav-bg: #fffdf2;
+  --header-bg: #e8b93c;
+  --nav-bg: #faf4e4;
 
-  --ink-primary: #232018;
-  --ink-secondary: #544d3a;
-  --ink-muted: #645b46;
-  --header-ink-muted: #645b46;
+  --ink-primary: #1a140b;
+  --ink-secondary: #52422d;
+  --ink-muted: #614e36;
+  --header-ink-muted: #38280e;
 
-  --accent-gold: #bc8b00;
-  --accent-gold-dark: #755400;
-  --accent-gold-soft: rgba(188, 139, 0, 0.16);
-  --accent-contrast: #1d1910;
+  --accent-gold: #b07b00;
+  --accent-gold-dark: #744e00;
+  --accent-gold-soft: rgba(232, 185, 60, 0.22);
+  --accent-contrast: #1a140b;
 
-  --border-hairline: rgba(35, 32, 24, 0.12);
-  --border-strong: rgba(35, 32, 24, 0.24);
-  --contact-veil-inner: rgba(255, 253, 242, 0.72);
-  --contact-veil-outer: rgba(251, 242, 204, 0.86);
+  --border-hairline: rgba(26, 20, 11, 0.13);
+  --border-strong: rgba(26, 20, 11, 0.25);
+  --contact-veil-inner: rgba(253, 250, 241, 0.7);
+  --contact-veil-outer: rgba(247, 238, 212, 0.85);
   --contact-card-bg: rgba(255, 253, 248, 0.95);
   --signature-filter: none;
 }
 
-:root[data-theme="sunlit-ochre"] {
-  color-scheme: light;
-  --bg-canvas: #fcf6e4;
-  --bg-surface: #f5e6be;
-  --bg-sand: #ead297;
-  --bg-elevated: #fffbf0;
-  --header-bg: #f5e6be;
-  --nav-bg: #fcf6e4;
-
-  --ink-primary: #261b0d;
-  --ink-secondary: #5a4428;
-  --ink-muted: #654d2e;
-  --header-ink-muted: #654d2e;
-
-  --accent-gold: #b38400;
-  --accent-gold-dark: #704e00;
-  --accent-gold-soft: rgba(179, 132, 0, 0.16);
-  --accent-contrast: #1f160a;
-
-  --border-hairline: rgba(38, 27, 13, 0.14);
-  --border-strong: rgba(38, 27, 13, 0.26);
-  --contact-veil-inner: rgba(252, 246, 228, 0.72);
-  --contact-veil-outer: rgba(245, 230, 190, 0.86);
-  --contact-card-bg: rgba(255, 251, 240, 0.94);
-  --signature-filter: none;
-}
-
-:root[data-theme="amber-editorial"] {
-  color-scheme: light;
-  --bg-canvas: #fdf9f1;
-  --bg-surface: #f7ebce;
-  --bg-sand: #eed9a8;
-  --bg-elevated: #fffdf7;
-  --header-bg: #f0a52b;
-  --nav-bg: #faf3e3;
-
-  --ink-primary: #1b140c;
-  --ink-secondary: #544230;
-  --ink-muted: #644e38;
-  --header-ink-muted: #3b2912;
-
-  --accent-gold: #ba7000;
-  --accent-gold-dark: #824800;
-  --accent-gold-soft: rgba(240, 165, 43, 0.2);
-  --accent-contrast: #1b140c;
-
-  --border-hairline: rgba(27, 20, 12, 0.13);
-  --border-strong: rgba(27, 20, 12, 0.25);
-  --contact-veil-inner: rgba(253, 249, 241, 0.7);
-  --contact-veil-outer: rgba(247, 235, 206, 0.85);
-  --contact-card-bg: rgba(255, 253, 247, 0.94);
-  --signature-filter: none;
-}
-
-:root[data-theme="citron-olive"] {
-  color-scheme: light;
-  --bg-canvas: #f9fae9;
-  --bg-surface: #eff2ce;
-  --bg-sand: #e2e7b3;
-  --bg-elevated: #fdfef7;
-  --header-bg: #eff2ce;
-  --nav-bg: #f9fae9;
-
-  --ink-primary: #1e2414;
-  --ink-secondary: #485235;
-  --ink-muted: #566141;
-  --header-ink-muted: #566141;
-
-  --accent-gold: #a88b00;
-  --accent-gold-dark: #635200;
-  --accent-gold-soft: rgba(168, 139, 0, 0.16);
-  --accent-contrast: #1e2414;
-
-  --border-hairline: rgba(30, 36, 20, 0.13);
-  --border-strong: rgba(30, 36, 20, 0.25);
-  --contact-veil-inner: rgba(249, 250, 233, 0.72);
-  --contact-veil-outer: rgba(239, 242, 206, 0.86);
-  --contact-card-bg: rgba(253, 254, 247, 0.94);
-  --signature-filter: none;
-}
-
-:root[data-theme="obsidian-amber"] {
+:root[data-theme="obsidian-gold"] {
   color-scheme: dark;
-  --bg-canvas: #15120e;
-  --bg-surface: #1e1913;
-  --bg-sand: #241e16;
-  --bg-elevated: #252019;
-  --header-bg: #1e1913;
-  --nav-bg: #18140f;
+  --bg-canvas: #0f0f10;
+  --bg-surface: #18181a;
+  --bg-sand: #222120;
+  --bg-elevated: #1f1e1d;
+  --header-bg: #151517;
+  --nav-bg: #111113;
 
-  --ink-primary: #faf4e6;
-  --ink-secondary: #d4c7b0;
-  --ink-muted: #b2a38c;
-  --header-ink-muted: #b2a38c;
+  --ink-primary: #f7f3e8;
+  --ink-secondary: #d2cab8;
+  --ink-muted: #ada390;
+  --header-ink-muted: #ada390;
 
-  --accent-gold: #f4be38;
-  --accent-gold-dark: #f8cf58;
-  --accent-gold-soft: rgba(244, 190, 56, 0.18);
-  --accent-contrast: #15120e;
+  --accent-gold: #e6be45;
+  --accent-gold-dark: #f0ce63;
+  --accent-gold-soft: rgba(230, 190, 69, 0.18);
+  --accent-contrast: #0f0f10;
 
-  --border-hairline: rgba(250, 244, 230, 0.14);
-  --border-strong: rgba(250, 244, 230, 0.28);
+  --border-hairline: rgba(247, 243, 232, 0.13);
+  --border-strong: rgba(247, 243, 232, 0.26);
 
-  --shadow-soft: 0 22px 50px -22px rgba(0, 0, 0, 0.65);
-  --shadow-card: 0 12px 32px -16px rgba(0, 0, 0, 0.52);
+  --shadow-soft: 0 22px 50px -22px rgba(0, 0, 0, 0.72);
+  --shadow-card: 0 12px 32px -16px rgba(0, 0, 0, 0.56);
 
-  --play-badge-bg: rgba(21, 18, 14, 0.88);
-  --play-badge-ink: #faf4e6;
-  --contact-veil-inner: rgba(21, 18, 14, 0.72);
-  --contact-veil-outer: rgba(21, 18, 14, 0.9);
-  --contact-card-bg: rgba(37, 32, 25, 0.94);
-  --backdrop-scrim: rgba(8, 6, 4, 0.74);
-  --signature-filter: invert(0.92) sepia(0.26) saturate(1.1) brightness(1.06);
+  --play-badge-bg: rgba(15, 15, 16, 0.88);
+  --play-badge-ink: #f7f3e8;
+  --contact-veil-inner: rgba(15, 15, 16, 0.72);
+  --contact-veil-outer: rgba(15, 15, 16, 0.9);
+  --contact-card-bg: rgba(31, 30, 29, 0.94);
+  --backdrop-scrim: rgba(5, 5, 6, 0.76);
+  --signature-filter: invert(0.92) sepia(0.24) saturate(1.08) brightness(1.06);
+}
+
+:root[data-theme="velvet-forest-gold"] {
+  color-scheme: dark;
+  --bg-canvas: #0e1915;
+  --bg-surface: #15251f;
+  --bg-sand: #1d3129;
+  --bg-elevated: #192b24;
+  --header-bg: #13221c;
+  --nav-bg: #101d18;
+
+  --ink-primary: #f6f1e3;
+  --ink-secondary: #cfd2c3;
+  --ink-muted: #abb3a1;
+  --header-ink-muted: #abb3a1;
+
+  --accent-gold: #e4be54;
+  --accent-gold-dark: #efd072;
+  --accent-gold-soft: rgba(228, 190, 84, 0.18);
+  --accent-contrast: #0e1915;
+
+  --border-hairline: rgba(246, 241, 227, 0.14);
+  --border-strong: rgba(246, 241, 227, 0.28);
+
+  --shadow-soft: 0 22px 50px -22px rgba(0, 0, 0, 0.7);
+  --shadow-card: 0 12px 32px -16px rgba(0, 0, 0, 0.54);
+
+  --play-badge-bg: rgba(14, 25, 21, 0.88);
+  --play-badge-ink: #f6f1e3;
+  --contact-veil-inner: rgba(14, 25, 21, 0.72);
+  --contact-veil-outer: rgba(14, 25, 21, 0.9);
+  --contact-card-bg: rgba(25, 43, 36, 0.94);
+  --backdrop-scrim: rgba(6, 12, 10, 0.76);
+  --signature-filter: invert(0.92) sepia(0.26) saturate(1.1) brightness(1.05);
+}
+
+:root[data-theme="midnight-navy-gold"] {
+  color-scheme: dark;
+  --bg-canvas: #101622;
+  --bg-surface: #172030;
+  --bg-sand: #202c40;
+  --bg-elevated: #1b2638;
+  --header-bg: #141c2b;
+  --nav-bg: #111826;
+
+  --ink-primary: #f5f1e6;
+  --ink-secondary: #ccd2dc;
+  --ink-muted: #a6b0bf;
+  --header-ink-muted: #a6b0bf;
+
+  --accent-gold: #ebc24b;
+  --accent-gold-dark: #f3d26b;
+  --accent-gold-soft: rgba(235, 194, 75, 0.18);
+  --accent-contrast: #101622;
+
+  --border-hairline: rgba(245, 241, 230, 0.14);
+  --border-strong: rgba(245, 241, 230, 0.28);
+
+  --shadow-soft: 0 22px 50px -22px rgba(0, 0, 0, 0.72);
+  --shadow-card: 0 12px 32px -16px rgba(0, 0, 0, 0.56);
+
+  --play-badge-bg: rgba(16, 22, 34, 0.88);
+  --play-badge-ink: #f5f1e6;
+  --contact-veil-inner: rgba(16, 22, 34, 0.72);
+  --contact-veil-outer: rgba(16, 22, 34, 0.9);
+  --contact-card-bg: rgba(27, 38, 56, 0.94);
+  --backdrop-scrim: rgba(6, 10, 18, 0.76);
+  --signature-filter: invert(0.92) sepia(0.22) saturate(1.08) brightness(1.06);
 }
 
 body[data-anim-pace="balanced"] {

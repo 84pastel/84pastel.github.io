@@ -565,11 +565,13 @@
   const THEME_STORAGE_KEY = '84pastel_theme_preset';
   const VALID_THEMES = new Set([
     'ivory-gold',
-    'butter-linen',
-    'sunlit-ochre',
-    'amber-editorial',
-    'citron-olive',
-    'obsidian-amber'
+    'champagne-beige',
+    'gallery-gold',
+    'sandstone-linen',
+    'marigold-editorial',
+    'obsidian-gold',
+    'velvet-forest-gold',
+    'midnight-navy-gold'
   ]);
 
   function normalizeTheme(data) {
@@ -709,7 +711,7 @@
     if (revealObserver || !('IntersectionObserver' in window)) return revealObserver;
     const vh = window.innerHeight || document.documentElement.clientHeight || 800;
     const inset = vh < 460 ? 24 : 56;
-    revealObserver = new IntersectionObserver((entries) => {
+    const callback = (entries) => {
       const atTop = window.scrollY <= 8;
       const curVh = window.innerHeight || document.documentElement.clientHeight || 800;
       const atBottom = (window.scrollY + curVh) >= (document.documentElement.scrollHeight - 8);
@@ -722,11 +724,29 @@
         }
         if (target._replaying || target._entering) return;
 
-        if (entry.isIntersecting) {
-          target.dataset.animState = 'in';
-          syncSectionVideos(target, true);
-          if (!revealReverseEnabled) {
-            revealObserver.unobserve(target);
+        const isSlot = target.classList.contains('anim-slot');
+        const rootTop = entry.rootBounds ? entry.rootBounds.top : inset;
+        const rootBottom = entry.rootBounds ? entry.rootBounds.bottom : (curVh - inset);
+        const rect = entry.boundingClientRect;
+        const exitedTop = isSlot
+          && !atTop
+          && rect.top < rootTop
+          && rect.bottom < rootBottom
+          && entry.intersectionRatio < 0.35;
+
+        if (entry.isIntersecting && !exitedTop) {
+          if (
+            !isSlot
+            || target.dataset.animState !== 'out'
+            || rect.top >= rootTop
+            || entry.intersectionRatio >= 0.42
+            || atTop
+          ) {
+            target.dataset.animState = 'in';
+            syncSectionVideos(target, true);
+            if (!revealReverseEnabled) {
+              revealObserver.unobserve(target);
+            }
           }
           return;
         }
@@ -746,17 +766,24 @@
         if (secKey === 'footer' && atBottom) {
           return;
         }
-        if (target.contains(document.activeElement) && document.activeElement !== document.body) {
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl !== document.body && target.contains(activeEl) && activeEl.matches?.(':focus-visible')) {
           return;
         }
 
         target.dataset.animState = 'out';
         syncSectionVideos(target, false);
       });
-    }, {
+    };
+    const obsOpts = {
       rootMargin: `-${inset}px 0px -${inset}px 0px`,
-      threshold: 0
-    });
+      threshold: [0, 0.1, 0.25, 0.35, 0.42, 0.55]
+    };
+    try {
+      revealObserver = new IntersectionObserver(callback, { ...obsOpts, root: document });
+    } catch {
+      revealObserver = new IntersectionObserver(callback, obsOpts);
+    }
     return revealObserver;
   }
 

@@ -43,7 +43,7 @@
       name: 'Warm Ivory & Gold',
       badge: 'Default',
       mode: 'Light',
-      desc: 'Airy warm white canvas with espresso ink and burnished gold accents.',
+      desc: 'Original airy warm white canvas with espresso ink and burnished gold accents.',
       swatches: [
         { label: 'Canvas', hex: '#FAF7F2' },
         { label: 'Header / Surface', hex: '#F2EBE0' },
@@ -52,68 +52,94 @@
       ]
     },
     {
-      id: 'butter-linen',
-      name: 'Butter Yellow & Linen',
-      badge: 'Light',
+      id: 'champagne-beige',
+      name: 'Champagne Beige & Soft Gold',
+      badge: 'Quiet Luxury',
       mode: 'Light',
-      desc: 'Soft pastel buttercream highlights with crisp dark umber type.',
+      desc: 'Creamy champagne-beige silk surfaces paired with antique 24K gold accents and espresso-taupe ink.',
       swatches: [
-        { label: 'Canvas', hex: '#FFFDF2' },
-        { label: 'Header / Surface', hex: '#FBF2CC' },
-        { label: 'Accent Butter', hex: '#BC8B00' },
-        { label: 'Ink', hex: '#232018' }
+        { label: 'Canvas', hex: '#F7F1E3' },
+        { label: 'Header / Surface', hex: '#EDE1C8' },
+        { label: 'Antique Gold', hex: '#946B0E' },
+        { label: 'Ink', hex: '#241B13' }
       ]
     },
     {
-      id: 'sunlit-ochre',
-      name: 'Sunlit Ochre & Parchment',
-      badge: 'Light',
+      id: 'gallery-gold',
+      name: 'Swiss Alabaster & 24K Gold',
+      badge: 'Minimalist',
       mode: 'Light',
-      desc: 'Earthy golden ochre and warm parchment inspired by analog studio tape.',
+      desc: 'Crisp museum-white alabaster canvas, razor-sharp charcoal ink, and luminous 24K golden highlights.',
       swatches: [
-        { label: 'Canvas', hex: '#FCF6E4' },
-        { label: 'Header / Surface', hex: '#F5E6BE' },
-        { label: 'Accent Ochre', hex: '#B38400' },
-        { label: 'Ink', hex: '#261B0D' }
+        { label: 'Canvas', hex: '#FAF9F5' },
+        { label: 'Header / Surface', hex: '#F1EFE8' },
+        { label: '24K Gold', hex: '#A87D00' },
+        { label: 'Ink', hex: '#141413' }
       ]
     },
     {
-      id: 'amber-editorial',
-      name: 'Studio Amber & Cream',
+      id: 'sandstone-linen',
+      name: 'Honey Sand & Warm Taupe',
+      badge: 'Beige Yellow',
+      mode: 'Light',
+      desc: 'Sun-warmed travertine beige-yellow canvas and linen surfaces with organic honey-ochre details.',
+      swatches: [
+        { label: 'Canvas', hex: '#F3EAD6' },
+        { label: 'Header / Surface', hex: '#E7D8B9' },
+        { label: 'Honey Ochre', hex: '#966D0C' },
+        { label: 'Ink', hex: '#261E15' }
+      ]
+    },
+    {
+      id: 'marigold-editorial',
+      name: 'Golden Saffron & Warm Cream',
       badge: 'Editorial',
       mode: 'Light',
-      desc: 'Signature saffron-amber header band over calm warm cream cards.',
+      desc: 'Statement sunlit golden-yellow header band framing a calm warm cream canvas and bronze-black type.',
       swatches: [
-        { label: 'Canvas', hex: '#FDF9F1' },
-        { label: 'Header Band', hex: '#F0A52B' },
-        { label: 'Accent Saffron', hex: '#BA7000' },
-        { label: 'Ink', hex: '#1B140C' }
+        { label: 'Canvas', hex: '#FDFAF1' },
+        { label: 'Golden Header', hex: '#E8B93C' },
+        { label: 'Saffron Gold', hex: '#B07B00' },
+        { label: 'Ink', hex: '#1A140B' }
       ]
     },
     {
-      id: 'citron-olive',
-      name: 'Pale Citron & Studio Olive',
-      badge: 'Light',
-      mode: 'Light',
-      desc: 'Fresh sunlit citron canvas anchored by deep olive-charcoal typography.',
-      swatches: [
-        { label: 'Canvas', hex: '#F9FAE9' },
-        { label: 'Header / Surface', hex: '#EFF2CE' },
-        { label: 'Accent Citron', hex: '#A88B00' },
-        { label: 'Ink', hex: '#1E2414' }
-      ]
-    },
-    {
-      id: 'obsidian-amber',
-      name: 'Midnight Studio & Amber',
-      badge: 'Dark',
+      id: 'obsidian-gold',
+      name: 'Onyx Noir & 24K Gold',
+      badge: 'Luxury Dark',
       mode: 'Dark',
-      desc: 'Warm espresso dark cinema stage illuminated by luminous amber gold.',
+      desc: 'Pure obsidian-noir cinema stage with gleaming 24K golden-yellow accents and champagne ivory ink.',
       swatches: [
-        { label: 'Canvas', hex: '#15120E' },
-        { label: 'Header / Surface', hex: '#1E1913' },
-        { label: 'Accent Amber', hex: '#F4BE38' },
-        { label: 'Ink', hex: '#FAF4E6' }
+        { label: 'Canvas', hex: '#0F0F10' },
+        { label: 'Surface', hex: '#18181A' },
+        { label: '24K Gold', hex: '#E6BE45' },
+        { label: 'Ink', hex: '#F7F3E8' }
+      ]
+    },
+    {
+      id: 'velvet-forest-gold',
+      name: 'Deep Emerald & Champagne Gold',
+      badge: 'Heritage Dark',
+      mode: 'Dark',
+      desc: 'Old-money deep forest emerald canvas illuminated by brushed champagne-yellow gold and parchment text.',
+      swatches: [
+        { label: 'Canvas', hex: '#0E1915' },
+        { label: 'Surface', hex: '#15251F' },
+        { label: 'Champagne Gold', hex: '#E4BE54' },
+        { label: 'Ink', hex: '#F6F1E3' }
+      ]
+    },
+    {
+      id: 'midnight-navy-gold',
+      name: 'Midnight Slate & Sunlit Gold',
+      badge: 'Modern Dark',
+      mode: 'Dark',
+      desc: 'Deep midnight-indigo post-studio backdrop paired with sunlit golden-yellow accents and soft alabaster type.',
+      swatches: [
+        { label: 'Canvas', hex: '#101622' },
+        { label: 'Surface', hex: '#172030' },
+        { label: 'Sunlit Gold', hex: '#EBC24B' },
+        { label: 'Ink', hex: '#F5F1E6' }
       ]
     }
   ];
@@ -1592,12 +1618,12 @@
 
     host.appendChild(el('div', { className: 'panel-card' }, [
       el('div', { className: 'panel-card__head' }, [
-        el('h2', { className: 'panel-card__title', textContent: 'Yellow Color Presets' }),
+        el('h2', { className: 'panel-card__title', textContent: 'Yellow & Gold Color Presets' }),
         resetBtn
       ]),
       el('p', {
         className: 'hint-text',
-        textContent: 'Select a researched WCAG-verified palette for your portfolio. Changes preview live across all 4 pages before publishing.'
+        textContent: 'Keep the original Warm Ivory & Gold preset or switch among 7 researched luxury and minimalist golden-yellow, beige-yellow, and dark-gold palettes. All changes preview live across all 4 pages before publishing.'
       }),
       el('div', { className: 'theme-preset-grid', role: 'group', 'aria-label': 'Color theme presets' }, cards),
       hexBreakdown
