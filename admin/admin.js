@@ -1296,6 +1296,66 @@
     ]));
   }
 
+  function parseSampleStart(val) {
+    if (typeof val === 'number') {
+      return Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+    }
+    const raw = String(val || '').trim();
+    if (!raw) return 0;
+    if (/^\d+$/.test(raw)) return Math.max(0, parseInt(raw, 10));
+    const parts = raw.split(':').map((p) => Number(p.trim()));
+    if (parts.some((n) => !Number.isFinite(n) || n < 0)) return 0;
+    if (parts.length === 2) return Math.floor(parts[0] * 60 + parts[1]);
+    if (parts.length === 3) return Math.floor(parts[0] * 3600 + parts[1] * 60 + parts[2]);
+    return 0;
+  }
+
+  function formatTimeSec(sec) {
+    const total = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function normalizeVolume(val) {
+    if (val === undefined || val === null || val === '') return 100;
+    const n = Number(val);
+    if (!Number.isFinite(n)) return 100;
+    return Math.max(0, Math.min(100, Math.round(n)));
+  }
+
+  function extractYouTubeId(input) {
+    const raw = String(input || '').trim();
+    if (!raw) return '';
+    if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
+    try {
+      const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`);
+      const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+      let candidate = '';
+      if (host === 'youtu.be') {
+        candidate = url.pathname.split('/').filter(Boolean)[0] || '';
+      } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+        const parts = url.pathname.split('/').filter(Boolean);
+        if (url.searchParams.get('v')) {
+          candidate = url.searchParams.get('v');
+        } else if (parts.length >= 2 && (parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live' || parts[0] === 'v')) {
+          candidate = parts[1];
+        }
+      }
+      return /^[A-Za-z0-9_-]{11}$/.test(candidate) ? candidate : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function syncRangeCssVars(rangeEl, valueText = '') {
+    if (!rangeEl) return;
+    rangeEl.style.setProperty('--attr-min', rangeEl.min || '0');
+    rangeEl.style.setProperty('--attr-max', rangeEl.max || '100');
+    rangeEl.style.setProperty('--control-value', String(rangeEl.value));
+    if (valueText) rangeEl.setAttribute('aria-valuetext', valueText);
+  }
+
   function renderAudioPanel() {
     const host = panels.audio;
     host.replaceChildren();
@@ -1365,7 +1425,8 @@
           id: `track-${Date.now().toString(36)}`,
           title: 'Untitled Track',
           artist: '+84pastel',
-          duration: '0:00',
+          duration: '1:00',
+          sampleStart: 0,
           artwork: col.cover,
           artworkMediaType: col.coverMediaType || 'image',
           artworkAlt: 'Track artwork',
@@ -1411,6 +1472,8 @@
           markDirtyAndSync(true);
         });
 
+        const startFormatted = formatTimeSec(parseSampleStart(trk.sampleStart));
+
         tracksList.appendChild(el('div', { className: 'nested-item' }, [
           el('div', { className: 'panel-card__head' }, [
             el('strong', { textContent: `${tIdx + 1}. ${trk.title || 'Track'}` }),
@@ -1421,11 +1484,12 @@
             textField('Artist(s)', trk.artist, (v) => { trk.artist = v; })
           ]),
           el('div', { className: 'field-grid field-grid--2' }, [
-            textField('Duration (e.g. 3:09)', trk.duration, (v) => { trk.duration = v; }),
-            el('div', { className: 'field' }, [
-              el('label', { for: aspectId, textContent: 'Artwork Aspect' }),
-              aspectSel
-            ])
+            textField('Duration (max 1:00)', trk.duration, (v) => { trk.duration = v; }),
+            textField('Sample Start (e.g. 0:00 · 1:00 max)', startFormatted, (v) => { trk.sampleStart = parseSampleStart(v); })
+          ]),
+          el('div', { className: 'field' }, [
+            el('label', { for: aspectId, textContent: 'Artwork Aspect' }),
+            aspectSel
           ]),
           visualMediaField('Track Artwork (Image or Video)', trk.artwork, trk.artworkMediaType, (v) => { trk.artwork = v; }, (t) => { trk.artworkMediaType = t; }),
           mediaField('Audio File (MP3 / M4A / WAV)', trk.audioSrc, 'audio/*', 'audio', (v) => { trk.audioSrc = v; })
@@ -1488,11 +1552,15 @@
           id: `video-${Date.now().toString(36)}`,
           client: 'New Client Project',
           role: 'Recording Technician, Mixing Technician, Audio Arranger',
-          duration: '0:30',
+          duration: '1:00',
+          videoType: 'file',
+          videoSrc: '',
+          youtubeUrl: '',
+          sampleStart: 0,
+          volume: 100,
           poster: './assets/img/hero-studio.webp',
           posterMediaType: 'image',
-          posterAlt: 'Video poster still',
-          videoSrc: ''
+          posterAlt: 'Video poster still'
         });
         renderVideoPanel();
         markDirtyAndSync(true);
@@ -1527,18 +1595,344 @@
           markDirtyAndSync(true);
         });
 
-        itemsWrap.appendChild(el('div', { className: 'nested-item' }, [
+        const detectedYt = extractYouTubeId(item.youtubeUrl || item.videoSrc);
+        const videoType = item.videoType === 'youtube'
+          ? 'youtube'
+          : (item.videoType === 'file' ? 'file' : (detectedYt ? 'youtube' : 'file'));
+        item.videoType = videoType;
+        item.volume = normalizeVolume(item.volume);
+
+        // Volume slider
+        const volId = `vvol-${sIdx}-${iIdx}`;
+        const volSlider = el('input', {
+          id: volId,
+          type: 'range',
+          className: 'volume-slider',
+          min: '0',
+          max: '100',
+          step: '1',
+          value: String(item.volume),
+          'data-video-volume': `${sIdx}-${iIdx}`
+        });
+        const volVal = el('span', {
+          className: 'studio-volume-val',
+          textContent: item.volume === 0 ? 'Muted' : `${item.volume}%`
+        });
+        syncRangeCssVars(volSlider, item.volume === 0 ? 'Muted' : `${item.volume}%`);
+        volSlider.addEventListener('input', () => {
+          const pct = normalizeVolume(volSlider.value);
+          item.volume = pct;
+          volVal.textContent = pct === 0 ? 'Muted' : `${pct}%`;
+          syncRangeCssVars(volSlider, pct === 0 ? 'Muted' : `${pct}%`);
+          markDirtyAndSync(false);
+        });
+
+        // Video Source toggle pills
+        const fileSrcPill = el('button', {
+          type: 'button',
+          className: 'media-kind-pill',
+          textContent: '1. Video File (MP4 / WebM)',
+          'data-video-source': 'file',
+          'aria-pressed': videoType === 'file' ? 'true' : 'false'
+        });
+        const ytSrcPill = el('button', {
+          type: 'button',
+          className: 'media-kind-pill',
+          textContent: '2. YouTube Video',
+          'data-video-source': 'youtube',
+          'aria-pressed': videoType === 'youtube' ? 'true' : 'false'
+        });
+        fileSrcPill.addEventListener('click', () => {
+          if (item.videoType === 'file') return;
+          item.videoType = 'file';
+          renderVideoPanel();
+          markDirtyAndSync(true);
+        });
+        ytSrcPill.addEventListener('click', () => {
+          if (item.videoType === 'youtube') return;
+          item.videoType = 'youtube';
+          if (!item.youtubeUrl && extractYouTubeId(item.videoSrc)) {
+            item.youtubeUrl = item.videoSrc;
+          }
+          renderVideoPanel();
+          markDirtyAndSync(true);
+        });
+
+        const posterSlot = el('div');
+        function rebuildPosterSlot() {
+          posterSlot.replaceChildren(
+            visualMediaField(
+              'Poster / Display Preview (Image or Video)',
+              item.poster,
+              item.posterMediaType,
+              (val) => { item.poster = val; },
+              (t) => { item.posterMediaType = t; }
+            )
+          );
+        }
+        rebuildPosterSlot();
+
+        const sourceArea = el('div', { className: 'video-source-area' });
+
+        if (videoType === 'youtube') {
+          const ytUrlId = `yt-url-${sIdx}-${iIdx}`;
+          const ytInput = el('input', {
+            id: ytUrlId,
+            type: 'url',
+            value: item.youtubeUrl || '',
+            placeholder: 'https://www.youtube.com/watch?v=... or https://youtu.be/...',
+            'data-yt-url-input': `${sIdx}-${iIdx}`
+          });
+          const ytFrameSlot = el('div', { className: 'yt-frame-slot' });
+
+          function rebuildYtFramePicker() {
+            ytFrameSlot.replaceChildren();
+            const ytId = extractYouTubeId(item.youtubeUrl);
+            if (!ytId) {
+              ytFrameSlot.appendChild(el('p', {
+                className: 'hint-text',
+                textContent: 'Paste a YouTube watch, youtu.be, or Shorts link above to pick a thumbnail frame.'
+              }));
+              return;
+            }
+
+            const frames = [
+              { label: 'HD Cover', url: `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`, fallback: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` },
+              { label: 'Frame 1 (~25%)', url: `https://i.ytimg.com/vi/${ytId}/hq1.jpg` },
+              { label: 'Frame 2 (~50%)', url: `https://i.ytimg.com/vi/${ytId}/hq2.jpg` },
+              { label: 'Frame 3 (~75%)', url: `https://i.ytimg.com/vi/${ytId}/hq3.jpg` }
+            ];
+
+            const gridBtns = [];
+            frames.forEach((fr, frIdx) => {
+              const imgEl = el('img', {
+                className: 'yt-frame-img',
+                src: fr.url,
+                alt: '',
+                loading: 'lazy',
+                decoding: 'async'
+              });
+              const isSelected = item.poster === fr.url || (fr.fallback && item.poster === fr.fallback);
+              const btn = el('button', {
+                type: 'button',
+                className: 'yt-frame-btn',
+                'data-yt-frame-idx': String(frIdx),
+                'data-yt-thumb-url': isSelected && fr.fallback && item.poster === fr.fallback ? fr.fallback : fr.url,
+                'aria-pressed': isSelected ? 'true' : 'false'
+              }, [
+                imgEl,
+                el('span', { className: 'yt-frame-label', textContent: fr.label })
+              ]);
+              if (fr.fallback) {
+                imgEl.addEventListener('load', () => {
+                  if (imgEl.naturalWidth > 0 && imgEl.naturalWidth <= 120 && !imgEl.src.endsWith('/hqdefault.jpg')) {
+                    imgEl.src = fr.fallback;
+                    btn.dataset.ytThumbUrl = fr.fallback;
+                    if (item.poster === fr.url) {
+                      item.poster = fr.fallback;
+                      rebuildPosterSlot();
+                      markDirtyAndSync(false);
+                    }
+                  }
+                });
+              }
+              btn.addEventListener('click', () => {
+                const chosenUrl = btn.dataset.ytThumbUrl || fr.url;
+                item.poster = chosenUrl;
+                item.posterMediaType = 'image';
+                gridBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+                rebuildPosterSlot();
+                markDirtyAndSync(true);
+              });
+              gridBtns.push(btn);
+            });
+
+            ytFrameSlot.appendChild(el('div', { className: 'yt-frame-picker' }, [
+              el('span', { className: 'yt-frame-picker__title', textContent: 'Choose Display Thumbnail Frame from YouTube' }),
+              el('div', { className: 'yt-frame-grid' }, gridBtns),
+              el('p', {
+                className: 'hint-text',
+                textContent: "Choose one of YouTube's 4 frames above, or upload any custom frame screenshot below."
+              })
+            ]));
+          }
+
+          ytInput.addEventListener('input', () => {
+            item.youtubeUrl = ytInput.value;
+            const ytId = extractYouTubeId(ytInput.value);
+            if (ytId && (!item.poster || item.poster === './assets/img/hero-studio.webp' || item.poster.includes('i.ytimg.com/vi/'))) {
+              item.poster = `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`;
+              item.posterMediaType = 'image';
+              rebuildPosterSlot();
+            }
+            rebuildYtFramePicker();
+            markDirtyAndSync(false);
+          });
+
+          rebuildYtFramePicker();
+          sourceArea.appendChild(el('div', { className: 'field' }, [
+            el('label', { for: ytUrlId, textContent: 'YouTube Video URL or ID' }),
+            ytInput
+          ]));
+          sourceArea.appendChild(ytFrameSlot);
+        } else {
+          const grabberSlot = el('div');
+
+          function rebuildFrameGrabber() {
+            grabberSlot.replaceChildren();
+            const resolvedVid = resolveAdminMediaUrl(item.videoSrc);
+            if (!resolvedVid) return;
+
+            const grabVideo = el('video', {
+              className: 'frame-grabber__video',
+              muted: '',
+              playsinline: '',
+              preload: 'metadata',
+              crossorigin: 'anonymous',
+              src: resolvedVid
+            });
+            grabVideo.muted = true;
+            grabVideo.playsInline = true;
+
+            const scrubId = `fscrub-${sIdx}-${iIdx}`;
+            const scrubRange = el('input', {
+              id: scrubId,
+              type: 'range',
+              className: 'volume-slider',
+              min: '0',
+              max: '60',
+              step: '0.1',
+              value: '0',
+              'data-frame-scrubber': `${sIdx}-${iIdx}`
+            });
+            const scrubReadout = el('span', { className: 'studio-volume-val', textContent: '0:00.0' });
+            syncRangeCssVars(scrubRange, '0:00.0');
+
+            const formatTenths = (sec) => {
+              const s = Math.max(0, Number(sec) || 0);
+              const m = Math.floor(s / 60);
+              const rem = (s % 60).toFixed(1).padStart(4, '0');
+              return `${m}:${rem}`;
+            };
+
+            grabVideo.addEventListener('loadedmetadata', () => {
+              const maxDur = Number.isFinite(grabVideo.duration) && grabVideo.duration > 0
+                ? Math.min(60, Math.round(grabVideo.duration * 10) / 10)
+                : 60;
+              scrubRange.max = String(maxDur);
+              syncRangeCssVars(scrubRange, formatTenths(scrubRange.value));
+            });
+
+            scrubRange.addEventListener('input', () => {
+              const t = Number(scrubRange.value) || 0;
+              scrubReadout.textContent = formatTenths(t);
+              syncRangeCssVars(scrubRange, scrubReadout.textContent);
+              if (grabVideo.readyState >= 1) {
+                try { grabVideo.currentTime = t; } catch {}
+              }
+            });
+
+            const captureBtn = el('button', {
+              type: 'button',
+              className: 'btn btn--sm',
+              textContent: 'Capture This Frame as Thumbnail',
+              'data-capture-frame': `${sIdx}-${iIdx}`
+            });
+
+            captureBtn.addEventListener('click', () => {
+              if (!grabVideo.videoWidth || !grabVideo.videoHeight) {
+                showStatus('error', 'Wait a moment for the video frame to load before capturing.');
+                return;
+              }
+              const targetW = Math.min(960, grabVideo.videoWidth);
+              const targetH = Math.max(1, Math.round(grabVideo.videoHeight * (targetW / grabVideo.videoWidth)));
+              const canvas = document.createElement('canvas');
+              canvas.width = targetW;
+              canvas.height = targetH;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) return;
+              ctx.drawImage(grabVideo, 0, 0, targetW, targetH);
+
+              const finishCapture = (blob, ext) => {
+                if (!blob) {
+                  showStatus('error', 'Could not capture frame from this video.');
+                  return;
+                }
+                const fileName = `${slugify(item.client || 'video')}-frame.${ext}`;
+                const file = new File([blob], fileName, { type: blob.type || `image/${ext}` });
+                uploadAssetFile(file, (newUrl) => {
+                  item.poster = newUrl;
+                  item.posterMediaType = 'image';
+                  rebuildPosterSlot();
+                  markDirtyAndSync(true);
+                });
+              };
+
+              canvas.toBlob((webpBlob) => {
+                if (webpBlob) {
+                  finishCapture(webpBlob, 'webp');
+                } else {
+                  canvas.toBlob((jpgBlob) => finishCapture(jpgBlob, 'jpg'), 'image/jpeg', 0.88);
+                }
+              }, 'image/webp', 0.86);
+            });
+
+            const detailsEl = el('details', { className: 'frame-grabber' }, [
+              el('summary', { textContent: 'Pick Frame from Video' }),
+              el('div', { className: 'frame-grabber__body' }, [
+                grabVideo,
+                el('div', { className: 'studio-volume-row' }, [
+                  el('label', { for: scrubId, textContent: 'Frame Time' }),
+                  scrubRange,
+                  scrubReadout
+                ]),
+                captureBtn
+              ])
+            ]);
+            detailsEl.addEventListener('toggle', () => {
+              if (detailsEl.open && grabVideo.preload !== 'auto') {
+                grabVideo.preload = 'auto';
+                grabVideo.load();
+              }
+            });
+            grabberSlot.appendChild(detailsEl);
+          }
+
+          rebuildFrameGrabber();
+          sourceArea.appendChild(
+            mediaField('Video File (MP4 / WebM)', item.videoSrc, 'video/mp4,video/webm', 'video', (val) => {
+              item.videoSrc = val;
+              rebuildFrameGrabber();
+            })
+          );
+          sourceArea.appendChild(grabberSlot);
+        }
+
+        const vidStartFormatted = formatTimeSec(parseSampleStart(item.sampleStart));
+
+        itemsWrap.appendChild(el('div', { className: 'nested-item', 'data-video-item-idx': `${sIdx}-${iIdx}` }, [
           el('div', { className: 'panel-card__head' }, [
             el('strong', { textContent: `${iIdx + 1}. ${item.client}` }),
             el('div', { className: 'panel-card__actions' }, [up, dn, del])
           ]),
           el('div', { className: 'field-grid field-grid--2' }, [
             textField('Client / Project Name', item.client, (val) => { item.client = val; }),
-            textField('Duration (e.g. 0:30)', item.duration, (val) => { item.duration = val; })
+            textField('Duration (max 1:00)', item.duration, (val) => { item.duration = val; })
           ]),
-          textField('Role / Position', item.role, (val) => { item.role = val; }),
-          visualMediaField('Poster / Display Preview (Image or Video)', item.poster, item.posterMediaType, (val) => { item.poster = val; }, (t) => { item.posterMediaType = t; }),
-          mediaField('Video File (MP4 / WebM)', item.videoSrc, 'video/mp4,video/webm', 'video', (val) => { item.videoSrc = val; })
+          el('div', { className: 'field-grid field-grid--2' }, [
+            textField('Role / Position', item.role, (val) => { item.role = val; }),
+            textField('Sample Start (e.g. 0:00 · 1:00 max)', vidStartFormatted, (val) => { item.sampleStart = parseSampleStart(val); })
+          ]),
+          el('div', { className: 'field' }, [
+            el('label', { for: volId, textContent: 'Default Video Volume' }),
+            el('div', { className: 'studio-volume-row' }, [volSlider, volVal])
+          ]),
+          el('div', { className: 'field' }, [
+            el('label', { textContent: 'Video Source' }),
+            el('div', { className: 'media-kind-pills video-source-pills' }, [fileSrcPill, ytSrcPill])
+          ]),
+          sourceArea,
+          posterSlot
         ]));
       });
 
