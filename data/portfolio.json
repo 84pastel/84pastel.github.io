@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-17T08:32:59.895Z",
+  "revision": "2026-12-17T09:14:47.772Z",
   "site": {
     "brandName": "PHAN QUOC DAT",
     "handle": "+84pastel",
@@ -31,13 +31,13 @@
     }
   },
   "home": {
-    "heroImage": "./assets/img/hero-studio.webp",
-    "heroMediaType": "image",
+    "heroImage": "./assets/uploads/mxrbxq1m-mixermainloop.mp4",
+    "heroMediaType": "video",
     "heroAlt": "Audio mixing console faders under warm studio light",
     "heroCaption": "Video & Audio Editor · Music Producer · +84pastel",
     "aboutHeading": "ABOUT ME",
     "aboutParagraphs": [
-      "My name is Phan Quoc Dat, working under +84pastel. I'm a video and audio editor and music producer based in Ho Chi Minh City.",
+      "My name is Phan Quoc Dat, working under +84pastel. I'm a video/audio editor and music producer based in Ho Chi Minh City.",
       "I'm a creative at heart, drawn to music and art in all their forms, and endlessly curious about new tools, techniques, and ways of thinking. That curiosity is what pushes me to keep learning — whether it's picking up a new piece of gear, studying how sound behaves in different spaces, or exploring how audio can shape the way people experience a story, a song, or a moment.",
       "What drives me is the idea of creating music and sound that actually means something — work that lingers with people and leaves a mark on whatever industry or project it's part of."
     ],
@@ -53,16 +53,16 @@
         "id": "audio",
         "title": "Audio",
         "href": "./audio.html",
-        "image": "./assets/img/gallery-audio.webp",
-        "mediaType": "image",
+        "image": "./assets/uploads/mxrca7ze-tapeloop.mp4",
+        "mediaType": "video",
         "alt": "Analog reel-to-reel tape machine in studio"
       },
       {
         "id": "video",
         "title": "Video",
         "href": "./video.html",
-        "image": "./assets/img/gallery-video.webp",
-        "mediaType": "image",
+        "image": "./assets/uploads/mxrceg7a-videoloop.mp4",
+        "mediaType": "video",
         "alt": "Vietnam Airlines commercial still"
       }
     ]
