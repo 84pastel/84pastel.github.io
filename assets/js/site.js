@@ -565,6 +565,8 @@
   const THEME_STORAGE_KEY = '84pastel_theme_preset';
   const VALID_THEMES = new Set([
     'ivory-gold',
+    'porcelain-sun',
+    'lemon-milk',
     'champagne-beige',
     'gallery-gold',
     'sandstone-linen',

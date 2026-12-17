@@ -1,8 +1,9 @@
 /* ==========================================================================
    PHAN QUOC DAT (+84pastel) — Editorial Minimalist Stylesheet
-   8 WCAG-Verified Yellow & Gold Palettes Customizable via Studio Colors Tab:
-   ivory-gold (Original Default), champagne-beige, gallery-gold, sandstone-linen,
-   marigold-editorial, obsidian-gold, velvet-forest-gold, midnight-navy-gold
+   10 WCAG-Verified Yellow & Gold Palettes Customizable via Studio Colors Tab:
+   ivory-gold (Original Default), porcelain-sun, lemon-milk, champagne-beige,
+   gallery-gold, sandstone-linen, marigold-editorial, obsidian-gold,
+   velvet-forest-gold, midnight-navy-gold
    ========================================================================== */
 
 :root {
@@ -55,6 +56,60 @@
   --anim-dur-fade: 1.6s;
   --anim-delay: 0.18s;
   --anim-stagger: 80ms;
+}
+
+:root[data-theme="porcelain-sun"] {
+  color-scheme: light;
+  --bg-canvas: #ffffff;
+  --bg-surface: #fff9db;
+  --bg-sand: #fff0a8;
+  --bg-elevated: #ffffff;
+  --header-bg: #ffffff;
+  --nav-bg: #fffdf2;
+
+  --ink-primary: #151513;
+  --ink-secondary: #4a473d;
+  --ink-muted: #5c584a;
+  --header-ink-muted: #5c584a;
+
+  --accent-gold: #b38200;
+  --accent-gold-dark: #755300;
+  --accent-gold-soft: rgba(255, 224, 102, 0.34);
+  --accent-contrast: #151513;
+
+  --border-hairline: rgba(21, 21, 19, 0.11);
+  --border-strong: rgba(21, 21, 19, 0.24);
+  --contact-veil-inner: rgba(255, 255, 255, 0.74);
+  --contact-veil-outer: rgba(255, 249, 219, 0.88);
+  --contact-card-bg: rgba(255, 255, 255, 0.96);
+  --signature-filter: none;
+}
+
+:root[data-theme="lemon-milk"] {
+  color-scheme: light;
+  --bg-canvas: #fffef5;
+  --bg-surface: #fff3b8;
+  --bg-sand: #fce68a;
+  --bg-elevated: #ffffff;
+  --header-bg: #fff3b8;
+  --nav-bg: #ffffff;
+
+  --ink-primary: #1d1b14;
+  --ink-secondary: #4f4a38;
+  --ink-muted: #5e5842;
+  --header-ink-muted: #524b36;
+
+  --accent-gold: #ad8300;
+  --accent-gold-dark: #6e5200;
+  --accent-gold-soft: rgba(252, 230, 138, 0.38);
+  --accent-contrast: #1d1b14;
+
+  --border-hairline: rgba(29, 27, 20, 0.12);
+  --border-strong: rgba(29, 27, 20, 0.24);
+  --contact-veil-inner: rgba(255, 254, 245, 0.72);
+  --contact-veil-outer: rgba(255, 243, 184, 0.86);
+  --contact-card-bg: rgba(255, 255, 255, 0.96);
+  --signature-filter: none;
 }
 
 :root[data-theme="champagne-beige"] {

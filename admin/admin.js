@@ -52,6 +52,32 @@
       ]
     },
     {
+      id: 'porcelain-sun',
+      name: 'Pure White & Sunlit Yellow',
+      badge: 'Yellow & White',
+      mode: 'Light',
+      desc: 'Crisp gallery-white canvas and header accented by sunlit yellow surfaces and sharp black ink.',
+      swatches: [
+        { label: 'Pure White', hex: '#FFFFFF' },
+        { label: 'Sunlit Band', hex: '#FFF9DB' },
+        { label: 'Sun Yellow', hex: '#B38200' },
+        { label: 'Ink', hex: '#151513' }
+      ]
+    },
+    {
+      id: 'lemon-milk',
+      name: 'Soft Lemon & Pure White',
+      badge: 'Yellow & White',
+      mode: 'Light',
+      desc: 'Luminous pastel lemon-yellow header and bands paired with pure white navigation, cards, and graphite type.',
+      swatches: [
+        { label: 'Lemon White', hex: '#FFFEF5' },
+        { label: 'Pastel Lemon', hex: '#FFF3B8' },
+        { label: 'Honey Lemon', hex: '#AD8300' },
+        { label: 'Ink', hex: '#1D1B14' }
+      ]
+    },
+    {
       id: 'champagne-beige',
       name: 'Champagne Beige & Soft Gold',
       badge: 'Quiet Luxury',
@@ -1623,7 +1649,7 @@
       ]),
       el('p', {
         className: 'hint-text',
-        textContent: 'Keep the original Warm Ivory & Gold preset or switch among 7 researched luxury and minimalist golden-yellow, beige-yellow, and dark-gold palettes. All changes preview live across all 4 pages before publishing.'
+        textContent: 'Keep the original Warm Ivory & Gold preset or switch among 9 researched yellow-and-white, luxury, and minimalist gold palettes. All changes preview live across all 4 pages before publishing.'
       }),
       el('div', { className: 'theme-preset-grid', role: 'group', 'aria-label': 'Color theme presets' }, cards),
       hexBreakdown
