@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-17T09:25:28.305Z",
+  "revision": "2026-12-17T09:31:03.738Z",
   "site": {
     "brandName": "PHAN QUOC DAT",
     "handle": "+84pastel",
@@ -395,6 +395,11 @@
         "label": "Linktree",
         "url": "https://linktr.ee/84pastel",
         "icon": "linktree"
+      },
+      {
+        "label": "Beatstars",
+        "url": "https://84pastel.beatstars.com",
+        "icon": "link"
       }
     ]
   }
