@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-17T09:31:03.738Z",
+  "revision": "2026-12-17T09:35:41.482Z",
   "site": {
     "brandName": "PHAN QUOC DAT",
     "handle": "+84pastel",
@@ -76,7 +76,7 @@
         "title": "Collaborative",
         "credit": "Music Producer, Audio Arranger · +84pastel (Cloudy)",
         "description": "Collaborative releases produced and arranged alongside vocalists and artists across Vietnam and the US.",
-        "cover": "./assets/img/cover-collaborative.webp",
+        "cover": "./assets/img/audio-collab-tlinh.webp",
         "coverAlt": "Collaborative music releases cover art",
         "tracks": [
           {
