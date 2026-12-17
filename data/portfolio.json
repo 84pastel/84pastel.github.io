@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-17T09:14:47.772Z",
+  "revision": "2026-12-17T09:22:43.243Z",
   "site": {
     "brandName": "PHAN QUOC DAT",
     "handle": "+84pastel",
@@ -162,8 +162,8 @@
         ]
       },
       {
-        "id": "uriel-series",
-        "title": "Uriel — Personal Series",
+        "id": "ep1",
+        "title": "EP - DAI DUONG DEN",
         "credit": "Music Producer, Recording, Mixing, Mastering & Sound Designer · +84pastel (Cloudy)",
         "description": "Six-track personal series for artist Uriel, crafted end-to-end from production to mastering.",
         "cover": "./assets/img/cover-uriel-series.webp",
@@ -232,8 +232,8 @@
         ]
       },
       {
-        "id": "lan-giao-diem",
-        "title": "Uriel — Lần Giao Điểm EP",
+        "id": "ep2",
+        "title": "EP - LAN GIAO DIEM",
         "credit": "Music Producer, Recording, Mixing, Mastering & Sound Designer · +84pastel (Cloudy)",
         "description": "Three-track collaborative EP with Uriel — produced, recorded, mixed, and mastered by +84pastel.",
         "cover": "./assets/img/cover-lan-giao-diem.webp",
@@ -385,6 +385,11 @@
         "label": "Linktree",
         "url": "https://linktr.ee/84pastel",
         "icon": "linktree"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/84.pastel",
+        "icon": "link"
       }
     ]
   }
