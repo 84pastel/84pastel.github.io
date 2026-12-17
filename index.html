@@ -5,15 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PHAN QUOC DAT (+84pastel) — Video &amp; Audio Editor · Music Producer</title>
   <meta name="description" content="Portfolio of Phan Quoc Dat (+84pastel), a Ho Chi Minh City-based video &amp; audio editor and music producer.">
-  <meta name="portfolio-rev" content="2026-12-17T05:15:00Z">
-  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Lora:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/style.css">
+  <meta name="portfolio-rev" content="2026-12-17T05:45:00Z">
+  <meta name="color-scheme" content="light dark">
   <script>
     (() => {
       try {
+        const q = new URLSearchParams(location.search);
+        const s = q.get('preview') === '1'
+          ? (q.get('scheme') === 'light' || q.get('scheme') === 'dark' ? q.get('scheme') : 'light dark')
+          : localStorage.getItem('color-scheme');
+        if (s === 'light' || s === 'dark' || s === 'light dark') {
+          document.querySelector('meta[name="color-scheme"]').content = s;
+        }
         const t = localStorage.getItem('84pastel_theme_preset');
         if (t && /^[a-z0-9-]+$/.test(t)) document.documentElement.dataset.theme = t;
       } catch {}
@@ -22,6 +25,12 @@
       }
     })();
   </script>
+  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Lora:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Lora:ital@0;1&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="./assets/css/style.css">
   <script defer src="./assets/js/site.js"></script>
 </head>
 <body data-page="home" data-anim-pace="reference" data-card-hover="soft-dim" data-anim-reverse="true">
@@ -33,6 +42,16 @@
         <span class="brand-name">PHAN QUOC DAT</span>
         <span class="brand-handle">+84pastel</span>
       </a>
+      <button id="theme-scheme-toggle" class="scheme-toggle" type="button">
+        <span class="scheme-toggle__opt scheme-toggle__opt--to-dark">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="visually-hidden">Switch to dark theme</span>
+        </span>
+        <span class="scheme-toggle__opt scheme-toggle__opt--to-light">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2.5 12h2M19.5 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <span class="visually-hidden">Switch to light theme</span>
+        </span>
+      </button>
     </div>
     <nav class="nav-band" data-anim-role="nav" aria-label="Primary">
       <ul class="nav-list">

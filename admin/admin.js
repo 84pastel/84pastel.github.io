@@ -226,12 +226,15 @@
   const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
   const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
   const previewPageBtns = Array.from(document.querySelectorAll('[data-preview-page]'));
+  const previewSchemeBtns = Array.from(document.querySelectorAll('[data-preview-scheme]'));
   const viewportBtns = Array.from(document.querySelectorAll('[data-viewport]')).filter((b) => b.tagName === 'BUTTON');
+  const adminSchemeToggle = document.getElementById('admin-scheme-toggle');
 
   let activeToken = '';
   let fileSha = '';
   let portfolio = null;
   let activePreviewPage = 'home';
+  let activePreviewScheme = 'auto';
   let previewHash = '';
   let syncTimer = null;
   let localPreviewUrls = {};
@@ -400,15 +403,36 @@
   }
 
   /* ------------------------------------------------------------------------
-     Live Preview Synchronization
+     Studio Color Scheme Toggle & Live Preview Synchronization
      ------------------------------------------------------------------------ */
+  function applyAdminSchemeMeta(content) {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    const valid = content === 'light' || content === 'dark' || content === 'light dark' ? content : 'light dark';
+    if (meta) meta.setAttribute('content', valid);
+  }
+
+  function getEffectiveAdminScheme() {
+    const content = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
+    if (content === 'light' || content === 'dark') return content;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function setPreviewScheme(scheme, sync = true) {
+    activePreviewScheme = (scheme === 'light' || scheme === 'dark') ? scheme : 'auto';
+    previewSchemeBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.previewScheme === activePreviewScheme ? 'true' : 'false');
+    });
+    if (sync) pushPreview();
+  }
+
   function pushPreview() {
     if (!portfolio || !previewFrame?.contentWindow) return;
     try {
       previewFrame.contentWindow.postMessage({
         type: '84pastel-preview',
         payload: portfolio,
-        previewOverrides: localPreviewUrls
+        previewOverrides: localPreviewUrls,
+        previewScheme: activePreviewScheme
       }, window.location.origin);
     } catch {
       // Ignore if iframe is still initializing; 84pastel-preview-ready will trigger pushPreview
@@ -464,7 +488,10 @@
     }
 
     if (previewFrame) {
-      previewFrame.src = `${PAGE_URLS[page]}${normalizedHash}`;
+      const schemeParam = (activePreviewScheme === 'light' || activePreviewScheme === 'dark')
+        ? `&scheme=${activePreviewScheme}`
+        : '';
+      previewFrame.src = `${PAGE_URLS[page]}${schemeParam}${normalizedHash}`;
     }
   }
 
@@ -1690,6 +1717,37 @@
     });
   });
 
+  const SCHEME_STORAGE_KEY = 'color-scheme';
+
+  if (adminSchemeToggle) {
+    adminSchemeToggle.addEventListener('click', () => {
+      const target = getEffectiveAdminScheme() === 'dark' ? 'light' : 'dark';
+      const osDefault = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      try {
+        if (target === osDefault) {
+          localStorage.removeItem(SCHEME_STORAGE_KEY);
+        } else {
+          localStorage.setItem(SCHEME_STORAGE_KEY, target);
+        }
+      } catch {
+        // Ignore storage restrictions
+      }
+      applyAdminSchemeMeta(target === osDefault ? 'light dark' : target);
+    });
+  }
+
+  window.addEventListener('storage', (event) => {
+    if (event.key !== SCHEME_STORAGE_KEY) return;
+    const val = event.newValue;
+    applyAdminSchemeMeta(val === 'light' || val === 'dark' ? val : 'light dark');
+  });
+
+  previewSchemeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setPreviewScheme(btn.dataset.previewScheme, true);
+    });
+  });
+
   viewportBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       setViewport(btn.dataset.viewport);
@@ -1738,6 +1796,8 @@
         updatePreviewButtons(msg.page);
         selectTab(msg.page, false);
       }
+    } else if (msg.type === '84pastel-preview-scheme') {
+      setPreviewScheme(msg.scheme, false);
     }
   });
 

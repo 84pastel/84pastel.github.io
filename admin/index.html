@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Portfolio Studio — Private Editor (84pastel)</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (() => {
+      try {
+        const s = localStorage.getItem('color-scheme');
+        if (s === 'light' || s === 'dark' || s === 'light dark') {
+          document.querySelector('meta[name="color-scheme"]').content = s;
+        }
+      } catch {}
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,6 +30,16 @@
       <span class="admin-brand__sub">Owner-only live visual portfolio editor</span>
     </div>
     <div class="admin-header__actions">
+      <button id="admin-scheme-toggle" class="btn btn--sm scheme-toggle" type="button">
+        <span class="scheme-toggle__opt scheme-toggle__opt--to-dark">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="visually-hidden">Switch to dark theme</span>
+        </span>
+        <span class="scheme-toggle__opt scheme-toggle__opt--to-light">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2.5 12h2M19.5 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <span class="visually-hidden">Switch to light theme</span>
+        </span>
+      </button>
       <a class="btn btn--sm" href="../">View Live Site</a>
       <button id="signout-btn" class="btn btn--sm btn--danger" type="button" hidden>Sign Out</button>
     </div>
@@ -97,6 +118,11 @@
               <button type="button" class="preview-pill" data-preview-page="audio" aria-pressed="false">Audio</button>
               <button type="button" class="preview-pill" data-preview-page="video" aria-pressed="false">Video</button>
               <button type="button" class="preview-pill" data-preview-page="contact" aria-pressed="false">Contact</button>
+            </div>
+            <div class="preview-pills" role="group" aria-label="Preview color scheme">
+              <button type="button" class="preview-pill" data-preview-scheme="auto" aria-pressed="true">Auto</button>
+              <button type="button" class="preview-pill" data-preview-scheme="light" aria-pressed="false">Light</button>
+              <button type="button" class="preview-pill" data-preview-scheme="dark" aria-pressed="false">Dark</button>
             </div>
             <div class="preview-pills" role="group" aria-label="Preview viewport width">
               <button type="button" class="preview-pill" data-viewport="desktop" aria-pressed="true">Desktop</button>

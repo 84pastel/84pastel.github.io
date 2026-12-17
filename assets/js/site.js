@@ -563,6 +563,12 @@
      Yellow Color Theme Presets & Scroll Reveal Engine
      ------------------------------------------------------------------------ */
   const THEME_STORAGE_KEY = '84pastel_theme_preset';
+  const SCHEME_STORAGE_KEY = 'color-scheme';
+  const DARK_NATIVE_THEMES = new Set([
+    'obsidian-gold',
+    'velvet-forest-gold',
+    'midnight-navy-gold'
+  ]);
   const VALID_THEMES = new Set([
     'ivory-gold',
     'porcelain-sun',
@@ -590,6 +596,66 @@
       } catch {
         // Ignore storage restrictions
       }
+    }
+  }
+
+  function getSystemScheme() {
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function getDefaultSchemeForPreset(preset) {
+    return DARK_NATIVE_THEMES.has(preset) ? 'dark' : getSystemScheme();
+  }
+
+  function getColorSchemeMeta() {
+    return document.querySelector('meta[name="color-scheme"]');
+  }
+
+  function applyColorSchemeMeta(content) {
+    const meta = getColorSchemeMeta();
+    const valid = content === 'light' || content === 'dark' || content === 'light dark' ? content : 'light dark';
+    if (meta) meta.setAttribute('content', valid);
+  }
+
+  function getEffectiveColorScheme() {
+    const content = getColorSchemeMeta()?.getAttribute('content');
+    if (content === 'light' || content === 'dark') return content;
+    return getDefaultSchemeForPreset(document.documentElement.dataset.theme || 'ivory-gold');
+  }
+
+  function setupColorSchemeToggle() {
+    const btn = document.getElementById('theme-scheme-toggle');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const target = getEffectiveColorScheme() === 'dark' ? 'light' : 'dark';
+        if (isPreview) {
+          applyColorSchemeMeta(target);
+          window.parent.postMessage({
+            type: '84pastel-preview-scheme',
+            scheme: target
+          }, window.location.origin);
+          return;
+        }
+        const def = getDefaultSchemeForPreset(document.documentElement.dataset.theme || 'ivory-gold');
+        try {
+          if (target === def) {
+            localStorage.removeItem(SCHEME_STORAGE_KEY);
+          } else {
+            localStorage.setItem(SCHEME_STORAGE_KEY, target);
+          }
+        } catch {
+          // Ignore storage restrictions
+        }
+        applyColorSchemeMeta(target === def ? 'light dark' : target);
+      });
+    }
+
+    if (!isPreview) {
+      window.addEventListener('storage', (event) => {
+        if (event.key !== SCHEME_STORAGE_KEY) return;
+        const val = event.newValue;
+        applyColorSchemeMeta(val === 'light' || val === 'dark' ? val : 'light dark');
+      });
     }
   }
 
@@ -1544,6 +1610,11 @@
       if (msg.type === '84pastel-preview' && msg.payload) {
         previewOverrides = msg.previewOverrides || {};
         currentData = msg.payload;
+        if (msg.previewScheme === 'light' || msg.previewScheme === 'dark') {
+          applyColorSchemeMeta(msg.previewScheme);
+        } else if (msg.previewScheme === 'auto') {
+          applyColorSchemeMeta('light dark');
+        }
         renderPage(currentData, lightbox, true);
         applyAnimationsConfig(currentData, { observe: false });
       } else if (msg.type === '84pastel-preview-hash') {
@@ -1580,7 +1651,7 @@
       }
     });
 
-    // Keep ?preview=1 when navigating between portfolio pages inside the preview pane
+    // Keep ?preview=1 and any active ?scheme= when navigating between portfolio pages inside the preview pane
     document.addEventListener('click', (event) => {
       const anchor = event.target.closest('a[href]');
       if (!anchor) return;
@@ -1594,6 +1665,12 @@
         if (url.pathname === window.location.pathname && url.hash) return;
         event.preventDefault();
         url.searchParams.set('preview', '1');
+        const activeMeta = getColorSchemeMeta()?.getAttribute('content');
+        if (activeMeta === 'light' || activeMeta === 'dark') {
+          url.searchParams.set('scheme', activeMeta);
+        } else {
+          url.searchParams.delete('scheme');
+        }
         const targetPage = url.pathname.includes('audio') ? 'audio'
           : url.pathname.includes('video') ? 'video'
           : url.pathname.includes('contact') ? 'contact' : 'home';
@@ -1617,6 +1694,7 @@
     const metaRev = document.querySelector('meta[name="portfolio-rev"]')?.getAttribute('content') || '';
     const lightbox = createLightboxController();
 
+    setupColorSchemeToggle();
     setupPreviewBridge(lightbox);
     bootstrapInitialAnimations();
 
