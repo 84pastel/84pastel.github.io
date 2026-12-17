@@ -545,7 +545,7 @@
     });
   }
 
-  function createVolumeControl({ initialVolume = 100, label = 'Video volume', onVolumeChange }) {
+  function createVolumeControl({ initialVolume = 100, label = 'Video volume', mediaNoun = 'media', onVolumeChange }) {
     let current = normalizeVolume(initialVolume);
     let lastNonZero = current > 0 ? current : 100;
 
@@ -553,7 +553,7 @@
     const muteBtn = el('button', {
       type: 'button',
       className: 'lightbox__mute-btn',
-      'aria-label': current === 0 ? 'Unmute video' : 'Mute video',
+      'aria-label': current === 0 ? `Unmute ${mediaNoun}` : `Mute ${mediaNoun}`,
       'aria-pressed': current === 0 ? 'true' : 'false'
     });
     const slider = el('input', {
@@ -577,7 +577,7 @@
       slider.style.setProperty('--control-value', String(current));
       valEl.textContent = current === 0 ? 'Muted' : `${current}%`;
       muteBtn.setAttribute('aria-pressed', current === 0 ? 'true' : 'false');
-      muteBtn.setAttribute('aria-label', current === 0 ? 'Unmute video' : 'Mute video');
+      muteBtn.setAttribute('aria-label', current === 0 ? `Unmute ${mediaNoun}` : `Mute ${mediaNoun}`);
       muteBtn.replaceChildren(svgIcon(current === 0 ? 'volumeMuted' : 'volume'));
     };
 
@@ -713,6 +713,7 @@
           volControl = createVolumeControl({
             initialVolume: desiredVol,
             label: `${item.client || 'Video'} volume`,
+            mediaNoun: 'video',
             onVolumeChange: (pct) => {
               desiredVol = pct;
               sessionVolumes.set(itemKey, pct);
@@ -772,6 +773,7 @@
           volControl = createVolumeControl({
             initialVolume: desiredVol,
             label: `${item.client || 'Video'} volume`,
+            mediaNoun: 'video',
             onVolumeChange: (pct) => {
               desiredVol = pct;
               sessionVolumes.set(itemKey, pct);
@@ -800,14 +802,18 @@
         ]);
         stageContent.appendChild(el('div', { className: 'lightbox__slide' }, [playerNode, volControl.node, noteEl, meta]));
       } else {
-        const isSquare = item.artworkAspect === 'square';
+        const itemKey = `audio-${item.id || currentIndex}`;
+        let desiredVol = sessionVolumes.has(itemKey)
+          ? sessionVolumes.get(itemKey)
+          : normalizeVolume(item.volume);
+
         const artwork = createDisplayMedia({
           className: 'lightbox__artwork',
           url: item.artwork,
           mediaType: item.artworkMediaType,
           alt: item.artworkAlt || item.title,
-          width: isSquare ? 720 : 960,
-          height: isSquare ? 720 : 540,
+          width: 720,
+          height: 720,
           eager: true
         });
         if (artwork.tagName === 'VIDEO') {
@@ -820,8 +826,34 @@
           src: safeMediaUrl(item.audioSrc),
           'aria-labelledby': 'lightbox-title'
         });
+        audio.volume = desiredVol / 100;
+        audio.muted = desiredVol === 0;
         activeMediaEl = audio;
         attachSampleCap(audio, startSec, noteEl);
+
+        let syncingFromAudio = false;
+        const volControl = createVolumeControl({
+          initialVolume: desiredVol,
+          label: `${item.title || 'Track'} volume`,
+          mediaNoun: 'audio',
+          onVolumeChange: (pct) => {
+            desiredVol = pct;
+            sessionVolumes.set(itemKey, pct);
+            syncingFromAudio = true;
+            audio.volume = pct / 100;
+            audio.muted = pct === 0;
+            syncingFromAudio = false;
+          }
+        });
+        volControl.node.classList.add('lightbox__volume--audio');
+
+        audio.addEventListener('volumechange', () => {
+          if (syncingFromAudio) return;
+          const pct = audio.muted ? 0 : Math.round(audio.volume * 100);
+          desiredVol = pct;
+          sessionVolumes.set(itemKey, pct);
+          volControl.setValue(pct);
+        });
 
         const meta = el('div', { className: 'lightbox__meta' }, [
           el('h1', { id: 'lightbox-title', className: 'lightbox__title', textContent: item.title }),
@@ -831,7 +863,7 @@
           }),
           item.credit ? el('p', { className: 'lightbox__credit', textContent: item.credit }) : null
         ]);
-        stageContent.appendChild(el('div', { className: 'lightbox__slide' }, [artwork, audio, noteEl, meta]));
+        stageContent.appendChild(el('div', { className: 'lightbox__slide' }, [artwork, audio, volControl.node, noteEl, meta]));
       }
 
       if (thumbsEl) {
@@ -854,14 +886,14 @@
           url: src,
           mediaType,
           alt: '',
-          width: 136,
-          height: 96,
+          width: mode === 'video' ? 152 : 104,
+          height: mode === 'video' ? 88 : 104,
           eager: false,
           decorative: true
         });
         const btn = el('button', {
           type: 'button',
-          className: 'lightbox__thumb-btn',
+          className: `lightbox__thumb-btn ${mode === 'video' ? 'lightbox__thumb-btn--video' : 'lightbox__thumb-btn--audio'}`,
           'aria-label': `View ${label}`,
           'aria-current': idx === currentIndex ? 'true' : 'false'
         }, [thumbMedia]);
@@ -1728,27 +1760,27 @@
     document.title = `${col.title} · Audio — PHAN QUOC DAT (+84pastel)`;
 
     if (gridTracks) {
+      gridTracks.classList.add('media-gallery-grid--audio');
       gridTracks.replaceChildren();
       const tracks = Array.isArray(col.tracks) ? col.tracks : [];
       const itemsWithCredit = tracks.map((t) => ({ ...t, credit: col.credit }));
 
       tracks.forEach((track, idx) => {
-        const isSquare = track.artworkAspect === 'square';
         const tile = el('button', {
           type: 'button',
           className: 'media-tile',
           'data-anim-role': 'item'
         }, [
           el('div', {
-            className: `media-tile__thumb-wrap ${isSquare ? 'media-tile__thumb-wrap--square' : ''}`
+            className: 'media-tile__thumb-wrap media-tile__thumb-wrap--square'
           }, [
             createDisplayMedia({
               className: 'media-tile__img',
               url: track.artwork,
               mediaType: track.artworkMediaType,
               alt: track.artworkAlt || track.title,
-              width: isSquare ? 720 : 960,
-              height: isSquare ? 720 : 540,
+              width: 720,
+              height: 720,
               eager: idx < 3,
               decorative: true
             }),

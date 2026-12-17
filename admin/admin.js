@@ -1427,6 +1427,7 @@
           artist: '+84pastel',
           duration: '1:00',
           sampleStart: 0,
+          volume: 100,
           artwork: col.cover,
           artworkMediaType: col.coverMediaType || 'image',
           artworkAlt: 'Track artwork',
@@ -1461,15 +1462,31 @@
           markDirtyAndSync(true);
         });
 
-        const aspectId = `asp-${cIdx}-${tIdx}`;
-        const aspectSel = el('select', { id: aspectId }, [
-          el('option', { value: 'square', textContent: 'Square (1:1)' }),
-          el('option', { value: 'wide', textContent: 'Widescreen (16:10)' })
-        ]);
-        aspectSel.value = trk.artworkAspect === 'square' ? 'square' : 'wide';
-        aspectSel.addEventListener('change', () => {
-          trk.artworkAspect = aspectSel.value;
-          markDirtyAndSync(true);
+        trk.artworkAspect = 'square';
+        trk.volume = normalizeVolume(trk.volume);
+
+        const audVolId = `avol-${cIdx}-${tIdx}`;
+        const audVolSlider = el('input', {
+          id: audVolId,
+          type: 'range',
+          className: 'volume-slider',
+          min: '0',
+          max: '100',
+          step: '1',
+          value: String(trk.volume),
+          'data-audio-volume': `${cIdx}-${tIdx}`
+        });
+        const audVolVal = el('span', {
+          className: 'studio-volume-val',
+          textContent: trk.volume === 0 ? 'Muted' : `${trk.volume}%`
+        });
+        syncRangeCssVars(audVolSlider, trk.volume === 0 ? 'Muted' : `${trk.volume}%`);
+        audVolSlider.addEventListener('input', () => {
+          const pct = normalizeVolume(audVolSlider.value);
+          trk.volume = pct;
+          audVolVal.textContent = pct === 0 ? 'Muted' : `${pct}%`;
+          syncRangeCssVars(audVolSlider, pct === 0 ? 'Muted' : `${pct}%`);
+          markDirtyAndSync(false);
         });
 
         const startFormatted = formatTimeSec(parseSampleStart(trk.sampleStart));
@@ -1488,10 +1505,10 @@
             textField('Sample Start (e.g. 0:00 · 1:00 max)', startFormatted, (v) => { trk.sampleStart = parseSampleStart(v); })
           ]),
           el('div', { className: 'field' }, [
-            el('label', { for: aspectId, textContent: 'Artwork Aspect' }),
-            aspectSel
+            el('label', { for: audVolId, textContent: 'Default Track Volume' }),
+            el('div', { className: 'studio-volume-row' }, [audVolSlider, audVolVal])
           ]),
-          visualMediaField('Track Artwork (Image or Video)', trk.artwork, trk.artworkMediaType, (v) => { trk.artwork = v; }, (t) => { trk.artworkMediaType = t; }),
+          visualMediaField('Track Artwork (1:1 Square · Image or Video)', trk.artwork, trk.artworkMediaType, (v) => { trk.artwork = v; }, (t) => { trk.artworkMediaType = t; }),
           mediaField('Audio File (MP3 / M4A / WAV)', trk.audioSrc, 'audio/*', 'audio', (v) => { trk.audioSrc = v; })
         ]));
       });
@@ -1662,7 +1679,7 @@
         function rebuildPosterSlot() {
           posterSlot.replaceChildren(
             visualMediaField(
-              'Poster / Display Preview (Image or Video)',
+              'Poster / Display Preview (16:9 · Image or Video)',
               item.poster,
               item.posterMediaType,
               (val) => { item.poster = val; },

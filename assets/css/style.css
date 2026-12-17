@@ -1266,6 +1266,22 @@ body[data-card-hover="editorial-lift"] .vertical-card:focus-visible .vertical-ca
   gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
+.media-gallery-grid--audio {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 560px) {
+  .media-gallery-grid--audio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 860px) {
+  .media-gallery-grid--audio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .media-gallery-grid--video {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
 }
@@ -1305,15 +1321,17 @@ body[data-card-hover="editorial-lift"] .vertical-card:focus-visible .vertical-ca
 .media-tile__thumb-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 1 / 1;
   background-color: var(--bg-surface);
   overflow: hidden;
 }
 
+.media-gallery-grid--audio .media-tile__thumb-wrap,
 .media-tile__thumb-wrap--square {
   aspect-ratio: 1 / 1;
 }
 
+.media-gallery-grid--video .media-tile__thumb-wrap,
 .media-tile__thumb-wrap--video {
   aspect-ratio: 16 / 9;
 }
@@ -1857,9 +1875,11 @@ dialog.lightbox::backdrop {
 }
 
 .lightbox__artwork {
-  width: auto;
-  max-width: min(560px, 100%);
-  max-height: 46dvh;
+  width: min(400px, 42dvh, 100%);
+  aspect-ratio: 1 / 1;
+  height: auto;
+  max-width: 100%;
+  max-height: 42dvh;
   border-radius: 18px;
   border: 1px solid var(--border-hairline);
   object-fit: cover;
@@ -1905,6 +1925,10 @@ dialog.lightbox::backdrop {
   border-radius: var(--radius-md);
   border: 1px solid var(--border-hairline);
   background-color: var(--bg-surface);
+}
+
+.lightbox__volume--audio {
+  width: min(520px, 100%);
 }
 
 .lightbox__mute-btn {
@@ -2079,6 +2103,16 @@ input[type="range"].volume-slider::-moz-range-thumb {
   transition: opacity 0.2s ease, border-color 0.2s ease;
 }
 
+.lightbox__thumb-btn--audio {
+  width: 52px;
+  height: 52px;
+}
+
+.lightbox__thumb-btn--video {
+  width: 76px;
+  height: 44px;
+}
+
 @supports (corner-shape: squircle) {
   .lightbox__thumb-btn {
     border-radius: 14px;
@@ -2138,6 +2172,7 @@ input[type="range"].volume-slider::-moz-range-thumb {
 .anim-slot > .vertical-card,
 .anim-slot > .media-tile {
   flex: 1 1 auto;
+  width: 100%;
 }
 
 @keyframes anim-fade-in {
