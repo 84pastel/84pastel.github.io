@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-17T11:40:00Z",
+  "revision": "2026-12-17T12:30:44.877Z",
   "site": {
     "brandName": "PHAN QUOC DAT",
     "handle": "+84pastel",
@@ -121,7 +121,7 @@
         "tracks": [
           {
             "id": "remix-01",
-            "title": "Cloudy Remix I",
+            "title": "Remix I",
             "artist": "+84pastel (Cloudy)",
             "duration": "1:00",
             "artwork": "./assets/img/audio-remix-01.webp",
@@ -131,7 +131,7 @@
           },
           {
             "id": "remix-02",
-            "title": "Cloudy Remix II",
+            "title": "Remix II",
             "artist": "+84pastel (Cloudy)",
             "duration": "1:00",
             "artwork": "./assets/img/audio-remix-02.webp",
@@ -141,7 +141,7 @@
           },
           {
             "id": "remix-03",
-            "title": "Cloudy Remix III",
+            "title": "Remix III",
             "artist": "+84pastel (Cloudy)",
             "duration": "1:00",
             "artwork": "./assets/img/audio-remix-03.webp",
@@ -151,7 +151,7 @@
           },
           {
             "id": "remix-04",
-            "title": "Khu Tao Sống (84pastel Remix)",
+            "title": "Remix IV",
             "artist": "+84pastel (Cloudy)",
             "duration": "1:00",
             "artwork": "./assets/img/audio-remix-04-khu-tao-song.webp",
@@ -338,7 +338,9 @@
             "duration": "0:30",
             "poster": "./assets/img/tvc-ponnie-vietnam.webp",
             "posterAlt": "Ponnie Vietnam TVC commercial still",
-            "videoSrc": "./assets/video/tvc-ponnie-vietnam.mp4"
+            "videoSrc": "./assets/video/tvc-ponnie-vietnam.mp4",
+            "videoType": "file",
+            "volume": 100
           },
           {
             "id": "vietnam-airlines",
@@ -347,7 +349,9 @@
             "duration": "0:30",
             "poster": "./assets/img/tvc-vietnam-airlines.webp",
             "posterAlt": "Vietnam Airlines TVC commercial still",
-            "videoSrc": "./assets/video/tvc-vietnam-airlines.mp4"
+            "videoSrc": "./assets/video/tvc-vietnam-airlines.mp4",
+            "videoType": "file",
+            "volume": 100
           },
           {
             "id": "con-bo-cuoi",
@@ -356,7 +360,9 @@
             "duration": "0:40",
             "poster": "./assets/img/tvc-con-bo-cuoi.webp",
             "posterAlt": "Con Bo Cuoi TVC commercial still",
-            "videoSrc": "./assets/video/tvc-con-bo-cuoi.mp4"
+            "videoSrc": "./assets/video/tvc-con-bo-cuoi.mp4",
+            "videoType": "file",
+            "volume": 100
           },
           {
             "id": "pharmacity",
@@ -365,7 +371,9 @@
             "duration": "1:00",
             "poster": "./assets/img/tvc-pharmacity.webp",
             "posterAlt": "Pharmacity TVC commercial still",
-            "videoSrc": "./assets/video/tvc-pharmacity.mp4"
+            "videoSrc": "./assets/video/tvc-pharmacity.mp4",
+            "videoType": "file",
+            "volume": 100
           }
         ]
       }
