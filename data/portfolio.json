@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-17T09:45:00Z",
+  "revision": "2026-12-17T10:12:34.715Z",
   "site": {
     "brandName": "PHAN QUOC DAT",
     "handle": "+84pastel",
@@ -55,7 +55,7 @@
         "href": "./audio.html",
         "image": "./assets/uploads/mxrca7ze-tapeloop.mp4",
         "mediaType": "video",
-        "alt": "Analog reel-to-reel tape machine in studio"
+        "alt": "Audio Projects"
       },
       {
         "id": "video",
@@ -63,7 +63,7 @@
         "href": "./video.html",
         "image": "./assets/uploads/mxrceg7a-videoloop.mp4",
         "mediaType": "video",
-        "alt": "Vietnam Airlines commercial still"
+        "alt": "Video Projects"
       }
     ]
   },
