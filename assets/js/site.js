@@ -584,12 +584,91 @@
 
   function normalizeTheme(data) {
     const preset = String(data?.theme?.preset || '').trim();
-    return VALID_THEMES.has(preset) ? preset : 'ivory-gold';
+    if (!VALID_THEMES.has(preset)) return 'ivory-gold';
+    const removed = Array.isArray(data?.theme?.removed) ? data.theme.removed : [];
+    if (preset !== 'ivory-gold' && removed.includes(preset)) return 'ivory-gold';
+    return preset;
+  }
+
+  /* Palette slots a preset exposes for customization -> CSS tokens they drive */
+  const THEME_CSS_STORAGE_KEY = '84pastel_theme_css';
+  const THEME_SLOTS = {
+    canvas: ['--bg-canvas', '--nav-bg'],
+    surface: ['--bg-surface', '--scrollbar-track'],
+    sand: ['--bg-sand'],
+    elevated: ['--bg-elevated'],
+    header: ['--header-bg'],
+    headerInk: ['--header-ink'],
+    ink: ['--ink-primary', '--play-badge-ink', '--selection-ink'],
+    inkSecondary: ['--ink-secondary'],
+    inkMuted: ['--ink-muted', '--header-ink-muted'],
+    accent: ['--accent-gold'],
+    accentDeep: ['--accent-gold-dark'],
+    accentContrast: ['--accent-contrast']
+  };
+  const HEX_RE = /^#[0-9a-f]{6}$/i;
+
+  function hexToRgba(hex, alpha) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+  }
+
+  function buildThemeOverrideCss(data) {
+    const custom = data?.theme?.custom;
+    if (!custom || typeof custom !== 'object') return '';
+    const rules = [];
+    for (const [id, palette] of Object.entries(custom)) {
+      if (!VALID_THEMES.has(id) || !palette || typeof palette !== 'object') continue;
+      const decls = [];
+      for (const [slot, vars] of Object.entries(THEME_SLOTS)) {
+        const pair = palette[slot];
+        if (!pair || !HEX_RE.test(pair.light || '') || !HEX_RE.test(pair.dark || '')) continue;
+        const l = pair.light.toLowerCase();
+        const d = pair.dark.toLowerCase();
+        vars.forEach((v) => decls.push(`${v}: light-dark(${l}, ${d});`));
+        if (slot === 'accent') {
+          decls.push(`--accent-gold-soft: light-dark(${hexToRgba(l, 0.16)}, ${hexToRgba(d, 0.2)});`);
+          decls.push(`--selection-bg: light-dark(${hexToRgba(l, 0.24)}, ${hexToRgba(d, 0.3)});`);
+        } else if (slot === 'ink') {
+          decls.push(`--border-hairline: light-dark(${hexToRgba(l, 0.12)}, ${hexToRgba(d, 0.14)});`);
+          decls.push(`--border-strong: light-dark(${hexToRgba(l, 0.24)}, ${hexToRgba(d, 0.28)});`);
+        }
+      }
+      // html:root[...] outranks the stylesheet's :root[data-theme] blocks regardless of order
+      if (decls.length) rules.push(`html:root[data-theme="${id}"] { ${decls.join(' ')} }`);
+    }
+    return rules.join('\n');
+  }
+
+  function applyThemeOverrides(data) {
+    const css = buildThemeOverrideCss(data);
+    let styleEl = document.getElementById('theme-overrides');
+    if (!css) {
+      styleEl?.remove();
+    } else {
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'theme-overrides';
+        document.head.appendChild(styleEl);
+      }
+      styleEl.textContent = css;
+    }
+    if (!isPreview) {
+      try {
+        if (css) localStorage.setItem(THEME_CSS_STORAGE_KEY, css);
+        else localStorage.removeItem(THEME_CSS_STORAGE_KEY);
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
   }
 
   function applyThemeConfig(data) {
+    // No theme data (e.g. portfolio.json failed to load): keep the cached preset/palette from the head script
+    if (!data || !data.theme) return;
     const preset = normalizeTheme(data);
     document.documentElement.dataset.theme = preset;
+    applyThemeOverrides(data);
     if (!isPreview) {
       try {
         localStorage.setItem(THEME_STORAGE_KEY, preset);

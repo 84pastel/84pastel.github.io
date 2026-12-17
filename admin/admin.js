@@ -396,10 +396,26 @@
       portfolio.theme = {};
     }
     const valid = new Set(THEME_PRESETS.map((p) => p.id));
-    if (!valid.has(portfolio.theme.preset)) {
-      portfolio.theme.preset = 'ivory-gold';
+    const t = portfolio.theme;
+    t.removed = Array.isArray(t.removed)
+      ? [...new Set(t.removed.filter((id) => valid.has(id) && id !== 'ivory-gold'))]
+      : [];
+    if (!t.custom || typeof t.custom !== 'object' || Array.isArray(t.custom)) t.custom = {};
+    const hexOk = (h) => typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h);
+    for (const [id, pal] of Object.entries(t.custom)) {
+      if (!valid.has(id) || !pal || typeof pal !== 'object') {
+        delete t.custom[id];
+        continue;
+      }
+      for (const [slot, pair] of Object.entries(pal)) {
+        if (!pair || !hexOk(pair.light) || !hexOk(pair.dark)) delete pal[slot];
+      }
+      if (!Object.keys(pal).length) delete t.custom[id];
     }
-    return portfolio.theme;
+    if (!valid.has(t.preset) || t.removed.includes(t.preset)) {
+      t.preset = 'ivory-gold';
+    }
+    return t;
   }
 
   /* ------------------------------------------------------------------------
@@ -1609,17 +1625,124 @@
     ]));
   }
 
+  const THEME_SLOT_META = [
+    { key: 'canvas', label: 'Page Background', cssVar: '--bg-canvas' },
+    { key: 'surface', label: 'Surface / Bands', cssVar: '--bg-surface' },
+    { key: 'sand', label: 'Soft Tint Surface', cssVar: '--bg-sand' },
+    { key: 'elevated', label: 'Cards & Dialogs', cssVar: '--bg-elevated' },
+    { key: 'header', label: 'Header Background', cssVar: '--header-bg' },
+    { key: 'headerInk', label: 'Header Text', cssVar: '--header-ink' },
+    { key: 'ink', label: 'Main Text', cssVar: '--ink-primary' },
+    { key: 'inkSecondary', label: 'Body Text', cssVar: '--ink-secondary' },
+    { key: 'inkMuted', label: 'Muted Text', cssVar: '--ink-muted' },
+    { key: 'accent', label: 'Accent', cssVar: '--accent-gold' },
+    { key: 'accentDeep', label: 'Deep Accent / Links', cssVar: '--accent-gold-dark' },
+    { key: 'accentContrast', label: 'Text on Accent', cssVar: '--accent-contrast' }
+  ];
+  const DARK_NATIVE_PRESETS = new Set(['obsidian-gold', 'velvet-forest-gold', 'midnight-navy-gold']);
+  const HEX6_RE = /^#[0-9a-f]{6}$/i;
+  let themeDefaults = null;
+  let themeDefaultsLoading = false;
+
+  function parseThemeDefaults(css) {
+    const cut = css.indexOf('@supports not (color: light-dark');
+    const src = cut > 0 ? css.slice(0, cut) : css;
+    const blocks = {};
+    const blockRe = /:root(?:\[data-theme="([a-z0-9-]+)"\])?\s*\{([^}]*)\}/g;
+    let m;
+    while ((m = blockRe.exec(src))) {
+      const id = m[1] || '__root';
+      if (blocks[id]) continue;
+      const vars = {};
+      const varRe = /(--[a-z0-9-]+)\s*:\s*light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)/gi;
+      let v;
+      while ((v = varRe.exec(m[2]))) {
+        vars[v[1]] = { light: v[2].toLowerCase(), dark: v[3].toLowerCase() };
+      }
+      blocks[id] = vars;
+    }
+    const out = {};
+    for (const p of THEME_PRESETS) {
+      const merged = { ...(blocks.__root || {}), ...(p.id === 'ivory-gold' ? {} : (blocks[p.id] || {})) };
+      out[p.id] = {};
+      for (const s of THEME_SLOT_META) {
+        out[p.id][s.key] = merged[s.cssVar] || { light: '#ffffff', dark: '#000000' };
+      }
+    }
+    return out;
+  }
+
+  async function loadThemeDefaults() {
+    if (themeDefaults || themeDefaultsLoading) return;
+    themeDefaultsLoading = true;
+    try {
+      const resp = await fetch('../assets/css/style.css', { cache: 'no-cache' });
+      if (resp.ok) themeDefaults = parseThemeDefaults(await resp.text());
+    } catch {
+      // Editor shows a retry hint below if defaults cannot load
+    } finally {
+      themeDefaultsLoading = false;
+      renderThemePanel();
+    }
+  }
+
+  function getSlotColors(presetId, slotKey) {
+    const custom = ensureTheme().custom?.[presetId]?.[slotKey];
+    const def = themeDefaults?.[presetId]?.[slotKey];
+    return {
+      light: custom?.light || def?.light || '#ffffff',
+      dark: custom?.dark || def?.dark || '#000000'
+    };
+  }
+
+  function isPresetCustomized(presetId) {
+    const c = ensureTheme().custom?.[presetId];
+    return Boolean(c && Object.keys(c).length);
+  }
+
+  function setSlotColor(presetId, slotKey, mode, hex) {
+    const theme = ensureTheme();
+    const def = themeDefaults?.[presetId]?.[slotKey];
+    const next = { ...getSlotColors(presetId, slotKey), [mode]: hex.toLowerCase() };
+    if (!theme.custom[presetId]) theme.custom[presetId] = {};
+    if (def && next.light === def.light && next.dark === def.dark) {
+      delete theme.custom[presetId][slotKey];
+    } else {
+      theme.custom[presetId][slotKey] = next;
+    }
+    if (!Object.keys(theme.custom[presetId]).length) delete theme.custom[presetId];
+  }
+
+  function relLuminance(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+
+  function contrastRatio(a, b) {
+    const la = relLuminance(a);
+    const lb = relLuminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+
   function renderThemePanel() {
     const host = panels.theme;
     if (!host) return;
     host.replaceChildren();
     const theme = ensureTheme();
-    const activePreset = THEME_PRESETS.find((p) => p.id === theme.preset) || THEME_PRESETS[0];
+    const removed = new Set(theme.removed);
+    const visiblePresets = THEME_PRESETS.filter((p) => !removed.has(p.id));
+    const activePreset = visiblePresets.find((p) => p.id === theme.preset) || THEME_PRESETS[0];
+
+    if (!themeDefaults) loadThemeDefaults();
 
     const resetBtn = el('button', {
       type: 'button',
       className: 'btn btn--sm',
-      textContent: 'Reset to Default (Warm Ivory & Gold)'
+      textContent: 'Use Original (Warm Ivory & Gold)'
     });
     resetBtn.addEventListener('click', () => {
       ensureTheme().preset = 'ivory-gold';
@@ -1627,8 +1750,29 @@
       markDirtyAndSync(true);
     });
 
-    const cards = THEME_PRESETS.map((preset) => {
+    const headActions = [resetBtn];
+    if (removed.size) {
+      const restoreBtn = el('button', {
+        id: 'restore-presets-btn',
+        type: 'button',
+        className: 'btn btn--sm',
+        textContent: `Restore Removed Presets (${removed.size})`
+      });
+      restoreBtn.addEventListener('click', () => {
+        ensureTheme().removed = [];
+        renderThemePanel();
+        markDirtyAndSync(true);
+      });
+      headActions.push(restoreBtn);
+    }
+
+    const cards = visiblePresets.map((preset) => {
       const isActive = preset.id === activePreset.id;
+      const customized = isPresetCustomized(preset.id);
+      const nativeMode = DARK_NATIVE_PRESETS.has(preset.id) ? 'dark' : 'light';
+      const chips = customized && themeDefaults
+        ? ['canvas', 'header', 'accent', 'ink'].map((k) => ({ label: k, hex: getSlotColors(preset.id, k)[nativeMode] }))
+        : preset.swatches;
       const card = el('button', {
         type: 'button',
         className: 'theme-preset-card',
@@ -1637,9 +1781,9 @@
       }, [
         el('div', { className: 'theme-preset-head' }, [
           el('span', { className: 'theme-preset-name', textContent: preset.name }),
-          el('span', { className: 'theme-preset-badge', textContent: isActive ? 'Active' : preset.badge })
+          el('span', { className: 'theme-preset-badge', textContent: isActive ? 'Active' : (customized ? 'Customized' : preset.badge) })
         ]),
-        el('div', { className: 'theme-swatches', 'aria-hidden': 'true' }, preset.swatches.map((sw) => {
+        el('div', { className: 'theme-swatches', 'aria-hidden': 'true' }, chips.map((sw) => {
           const chip = el('span', { className: 'theme-swatch', title: `${sw.label}: ${sw.hex}` });
           chip.style.backgroundColor = sw.hex;
           return chip;
@@ -1654,33 +1798,141 @@
         markDirtyAndSync(true);
       });
 
-      return card;
+      const item = el('div', { className: 'theme-preset-item' }, [card]);
+      if (preset.id !== 'ivory-gold') {
+        const removeBtn = el('button', {
+          type: 'button',
+          className: 'btn btn--sm btn--danger theme-preset-remove',
+          'data-remove-theme': preset.id,
+          'aria-label': `Remove ${preset.name} preset`,
+          textContent: 'Remove'
+        });
+        removeBtn.addEventListener('click', () => {
+          const t = ensureTheme();
+          if (!t.removed.includes(preset.id)) t.removed.push(preset.id);
+          if (t.preset === preset.id) t.preset = 'ivory-gold';
+          renderThemePanel();
+          markDirtyAndSync(true);
+        });
+        item.appendChild(removeBtn);
+      }
+      return item;
     });
-
-    const hexBreakdown = el('div', { className: 'theme-hex-list', 'aria-label': 'Active palette hex values' },
-      activePreset.swatches.map((sw) => {
-        const dot = el('span', { className: 'theme-hex-dot', 'aria-hidden': 'true' });
-        dot.style.backgroundColor = sw.hex;
-        return el('span', { className: 'theme-hex-chip' }, [
-          dot,
-          el('strong', { textContent: `${sw.label}:` }),
-          el('span', { textContent: sw.hex })
-        ]);
-      })
-    );
 
     host.appendChild(el('div', { className: 'panel-card' }, [
       el('div', { className: 'panel-card__head' }, [
         el('h2', { className: 'panel-card__title', textContent: 'Yellow & Gold Color Presets' }),
-        resetBtn
+        el('div', { className: 'theme-head-actions' }, headActions)
       ]),
       el('p', {
         className: 'hint-text',
-        textContent: 'Keep the original Warm Ivory & Gold preset or switch among 9 researched yellow-and-white, luxury, and minimalist gold palettes. All changes preview live across all 4 pages before publishing.'
+        textContent: 'Pick a preset, remove the ones you never use (you can restore them anytime), then fine-tune its colors below. Warm Ivory & Gold is the original fallback and cannot be removed.'
       }),
-      el('div', { className: 'theme-preset-grid', role: 'group', 'aria-label': 'Color theme presets' }, cards),
-      hexBreakdown
+      el('div', { className: 'theme-preset-grid', role: 'group', 'aria-label': 'Color theme presets' }, cards)
     ]));
+
+    host.appendChild(renderThemeCustomizer(activePreset));
+  }
+
+  function renderThemeCustomizer(preset) {
+    const card = el('div', { className: 'panel-card', id: 'theme-customizer', 'data-customizing': preset.id });
+    const resetPresetBtn = el('button', {
+      id: 'reset-preset-colors-btn',
+      type: 'button',
+      className: 'btn btn--sm',
+      textContent: 'Reset This Preset to Default'
+    });
+    resetPresetBtn.disabled = !isPresetCustomized(preset.id);
+    resetPresetBtn.addEventListener('click', () => {
+      delete ensureTheme().custom[preset.id];
+      renderThemePanel();
+      markDirtyAndSync(true);
+    });
+
+    card.appendChild(el('div', { className: 'panel-card__head' }, [
+      el('h2', { className: 'panel-card__title', textContent: `Customize: ${preset.name}` }),
+      resetPresetBtn
+    ]));
+    card.appendChild(el('p', {
+      className: 'hint-text',
+      textContent: 'Each palette color has a Light and a Dark version. Use the Light / Dark buttons above the preview to see either version while you edit. Changes apply only to this preset.'
+    }));
+
+    if (!themeDefaults) {
+      card.appendChild(el('p', { className: 'hint-text', textContent: themeDefaultsLoading ? 'Loading preset colors…' : 'Could not load preset colors. Press Refresh in the preview toolbar, then reopen Colors.' }));
+      return card;
+    }
+
+    const contrastEl = el('p', { className: 'theme-contrast', 'aria-live': 'polite' });
+    const updateContrast = () => {
+      const ink = getSlotColors(preset.id, 'ink');
+      const bg = getSlotColors(preset.id, 'canvas');
+      const parts = ['light', 'dark'].map((mode) => {
+        const r = contrastRatio(ink[mode], bg[mode]);
+        const verdict = r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : 'Low';
+        return `${mode === 'light' ? 'Light' : 'Dark'} ${r.toFixed(1)}:1 (${verdict})`;
+      });
+      contrastEl.textContent = `Main Text on Page Background: ${parts.join(' · ')}`;
+      contrastEl.classList.toggle('theme-contrast--low', parts.some((p) => p.includes('Low')));
+    };
+
+    const grid = el('div', { className: 'theme-color-grid', role: 'group', 'aria-label': `${preset.name} palette colors` }, [
+      el('span', { className: 'theme-color-grid__head', textContent: 'Color' }),
+      el('span', { className: 'theme-color-grid__head', textContent: 'Light' }),
+      el('span', { className: 'theme-color-grid__head', textContent: 'Dark' })
+    ]);
+
+    THEME_SLOT_META.forEach((slot) => {
+      const labelId = `slot-label-${slot.key}`;
+      grid.appendChild(el('span', { className: 'theme-color-label', id: labelId, textContent: slot.label }));
+      ['light', 'dark'].forEach((mode) => {
+        const current = getSlotColors(preset.id, slot.key)[mode];
+        const picker = el('input', {
+          type: 'color',
+          value: current,
+          'data-slot': slot.key,
+          'data-mode': mode,
+          'aria-label': `${slot.label} (${mode})`
+        });
+        const hexInput = el('input', {
+          type: 'text',
+          className: 'theme-hex-input',
+          value: current,
+          maxlength: '7',
+          spellcheck: 'false',
+          'data-slot-hex': slot.key,
+          'data-mode': mode,
+          'aria-label': `${slot.label} (${mode}) hex value`
+        });
+        const commit = (hex) => {
+          setSlotColor(preset.id, slot.key, mode, hex);
+          resetPresetBtn.disabled = !isPresetCustomized(preset.id);
+          updateContrast();
+          markDirtyAndSync();
+        };
+        picker.addEventListener('input', () => {
+          hexInput.value = picker.value;
+          commit(picker.value);
+        });
+        hexInput.addEventListener('input', () => {
+          let v = hexInput.value.trim();
+          if (v && !v.startsWith('#')) v = `#${v}`;
+          if (HEX6_RE.test(v)) {
+            picker.value = v.toLowerCase();
+            commit(v);
+          }
+        });
+        hexInput.addEventListener('blur', () => {
+          hexInput.value = getSlotColors(preset.id, slot.key)[mode];
+        });
+        grid.appendChild(el('div', { className: 'theme-color-cell' }, [picker, hexInput]));
+      });
+    });
+
+    card.appendChild(grid);
+    updateContrast();
+    card.appendChild(contrastEl);
+    return card;
   }
 
   function renderAllPanels() {

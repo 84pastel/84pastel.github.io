@@ -19,6 +19,13 @@
         }
         const t = localStorage.getItem('84pastel_theme_preset');
         if (t && /^[a-z0-9-]+$/.test(t)) document.documentElement.dataset.theme = t;
+        const c = q.get('preview') === '1' ? '' : localStorage.getItem('84pastel_theme_css');
+        if (c) {
+          const st = document.createElement('style');
+          st.id = 'theme-overrides';
+          st.textContent = c;
+          document.head.appendChild(st);
+        }
       } catch {}
       if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('js-anim-ready');
