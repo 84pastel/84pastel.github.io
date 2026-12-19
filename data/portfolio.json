@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-17T13:05:00Z",
+  "revision": "2026-12-19T07:35:04.112Z",
   "site": {
     "brandName": "PHAN QUOC DAT",
     "handle": "+84pastel",
@@ -82,32 +82,35 @@
           {
             "id": "robin-fierce-bad-bitchery",
             "title": "Bad Bitchery",
-            "artist": "Robin Fierce",
+            "artist": "Robin Fierce, +84pastel",
             "duration": "1:00",
             "artwork": "./assets/img/audio-collab-robin-fierce.webp",
             "artworkAlt": "Bad Bitchery — Robin Fierce cover art",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/collab-robin-fierce.mp3"
+            "audioSrc": "./assets/audio/collab-robin-fierce.mp3",
+            "volume": 100
           },
           {
             "id": "collab-tlinh",
             "title": "Collaborative Production",
-            "artist": "tlinh, SLICK, Trungng, LostInSpace, KayC, Mouse T",
+            "artist": "tlinh, SLICK, Trungng, LostInSpace, KayC, Mouse T, Cloudy",
             "duration": "1:00",
             "artwork": "./assets/img/audio-collab-tlinh.webp",
             "artworkAlt": "Collaborative production still — tlinh, SLICK, Trungng, LostInSpace, KayC, Mouse T",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/collab-tlinh.mp3"
+            "audioSrc": "./assets/audio/collab-tlinh.mp3",
+            "volume": 100
           },
           {
             "id": "collab-prettyxix",
             "title": "Collaborative Production",
-            "artist": "prettyXIX, V#, Trungng",
+            "artist": "prettyXIX, V#, Trungng, Cloudy",
             "duration": "1:00",
             "artwork": "./assets/img/audio-collab-prettyxix.webp",
             "artworkAlt": "Collaborative production frame — prettyXIX, V#, Trungng",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/collab-prettyxix.mp3"
+            "audioSrc": "./assets/audio/collab-prettyxix.mp3",
+            "volume": 100
           }
         ]
       },
@@ -127,7 +130,8 @@
             "artwork": "./assets/img/audio-remix-01.webp",
             "artworkAlt": "Cloudy Remix I cover art",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/remix-01.mp3"
+            "audioSrc": "./assets/audio/remix-01.mp3",
+            "volume": 100
           },
           {
             "id": "remix-02",
@@ -137,7 +141,8 @@
             "artwork": "./assets/img/audio-remix-02.webp",
             "artworkAlt": "Cloudy Remix II cover art",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/remix-02.mp3"
+            "audioSrc": "./assets/audio/remix-02.mp3",
+            "volume": 100
           },
           {
             "id": "remix-03",
@@ -147,7 +152,8 @@
             "artwork": "./assets/img/audio-remix-03.webp",
             "artworkAlt": "Cloudy Remix III cover art",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/remix-03.mp3"
+            "audioSrc": "./assets/audio/remix-03.mp3",
+            "volume": 100
           },
           {
             "id": "remix-04",
@@ -157,7 +163,8 @@
             "artwork": "./assets/img/audio-remix-04-khu-tao-song.webp",
             "artworkAlt": "Khu Tao Sống (84pastel Remix) cover art",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/remix-04-khu-tao-song.mp3"
+            "audioSrc": "./assets/audio/remix-04-khu-tao-song.mp3",
+            "volume": 100
           }
         ]
       },
@@ -177,7 +184,8 @@
             "artwork": "./assets/img/audio-uriel-01-khong-con.webp",
             "artworkAlt": "Không Còn — Uriel, Bat3, Pastel artwork",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/uriel-01-khong-con.mp3"
+            "audioSrc": "./assets/audio/uriel-01-khong-con.mp3",
+            "volume": 100
           },
           {
             "id": "uriel-danh-mat",
@@ -187,7 +195,8 @@
             "artwork": "./assets/img/audio-uriel-02-danh-mat.webp",
             "artworkAlt": "Đánh Mất — Uriel artwork",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/uriel-02-danh-mat.mp3"
+            "audioSrc": "./assets/audio/uriel-02-danh-mat.mp3",
+            "volume": 100
           },
           {
             "id": "uriel-tai-phat",
@@ -197,7 +206,8 @@
             "artwork": "./assets/img/audio-uriel-03-tai-phat.webp",
             "artworkAlt": "Tái Phát — Uriel artwork",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/uriel-03-tai-phat.mp3"
+            "audioSrc": "./assets/audio/uriel-03-tai-phat.mp3",
+            "volume": 100
           },
           {
             "id": "uriel-quang-0",
@@ -207,7 +217,8 @@
             "artwork": "./assets/img/audio-uriel-04-quang-0.webp",
             "artworkAlt": "Quãng 0 — Uriel artwork",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/uriel-04-quang-0.mp3"
+            "audioSrc": "./assets/audio/uriel-04-quang-0.mp3",
+            "volume": 100
           },
           {
             "id": "uriel-vong-lap",
@@ -217,7 +228,8 @@
             "artwork": "./assets/img/audio-uriel-05-vong-lap.webp",
             "artworkAlt": "Vòng Lặp — Uriel, Pastel artwork",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/uriel-05-vong-lap.mp3"
+            "audioSrc": "./assets/audio/uriel-05-vong-lap.mp3",
+            "volume": 100
           },
           {
             "id": "uriel-tan-du",
@@ -227,7 +239,8 @@
             "artwork": "./assets/img/audio-uriel-06-tan-du.webp",
             "artworkAlt": "Tàn Dư — Uriel, Pastel artwork",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/uriel-06-tan-du.mp3"
+            "audioSrc": "./assets/audio/uriel-06-tan-du.mp3",
+            "volume": 100
           }
         ]
       },
@@ -247,7 +260,8 @@
             "artwork": "./assets/img/audio-ep-01-lieu-xung-dang.webp",
             "artworkAlt": "Liệu Xứng Đáng — Lần Giao Điểm EP artwork",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/ep-01-lieu-xung-dang.mp3"
+            "audioSrc": "./assets/audio/ep-01-lieu-xung-dang.mp3",
+            "volume": 100
           },
           {
             "id": "ep-mien-tinh-tu",
@@ -257,7 +271,8 @@
             "artwork": "./assets/img/audio-ep-02-mien-tinh-tu.webp",
             "artworkAlt": "Miền Tinh Tú — Lần Giao Điểm EP artwork",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/ep-02-mien-tinh-tu.mp3"
+            "audioSrc": "./assets/audio/ep-02-mien-tinh-tu.mp3",
+            "volume": 100
           },
           {
             "id": "ep-duoi-day-sau",
@@ -267,7 +282,8 @@
             "artwork": "./assets/img/audio-ep-03-duoi-day-sau.webp",
             "artworkAlt": "Dưới Đáy Sâu — Lần Giao Điểm EP artwork",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/ep-03-duoi-day-sau.mp3"
+            "audioSrc": "./assets/audio/ep-03-duoi-day-sau.mp3",
+            "volume": 100
           }
         ]
       },
@@ -287,7 +303,8 @@
             "artwork": "./assets/img/audio-unreleased-01.webp",
             "artworkAlt": "Unreleased Demo 01 cover art",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/unreleased-01.mp3"
+            "audioSrc": "./assets/audio/unreleased-01.mp3",
+            "volume": 100
           },
           {
             "id": "unreleased-02",
@@ -297,7 +314,8 @@
             "artwork": "./assets/img/audio-unreleased-02.webp",
             "artworkAlt": "Unreleased Demo 02 cover art",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/unreleased-02.mp3"
+            "audioSrc": "./assets/audio/unreleased-02.mp3",
+            "volume": 100
           },
           {
             "id": "unreleased-03",
@@ -307,7 +325,8 @@
             "artwork": "./assets/img/audio-unreleased-03.webp",
             "artworkAlt": "Unreleased Demo 03 cover art",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/unreleased-03.mp3"
+            "audioSrc": "./assets/audio/unreleased-03.mp3",
+            "volume": 100
           },
           {
             "id": "unreleased-04",
@@ -317,7 +336,8 @@
             "artwork": "./assets/img/audio-unreleased-04.webp",
             "artworkAlt": "Unreleased Demo 04 cover art",
             "artworkAspect": "square",
-            "audioSrc": "./assets/audio/unreleased-04.mp3"
+            "audioSrc": "./assets/audio/unreleased-04.mp3",
+            "volume": 100
           }
         ]
       }
